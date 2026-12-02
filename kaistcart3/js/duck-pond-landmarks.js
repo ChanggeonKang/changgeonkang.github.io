@@ -201,6 +201,7 @@ function lakeGarden(W,hAt,B){
 export function buildPondLandmarks(W,hAt,B,group){
   const pond=[...W.waterLevels].find(([a])=>a.id===POND);
   if(!pond)return;
+  W.pondFountains=heads;
   const tower=carillon(B,hAt),{geometry,material}=spray(),mist=waterMist(),size=new THREE.Vector2();
   for(const [i,[x,z,width,height]] of heads.entries()){
     const body=new THREE.Points(geometry,material);

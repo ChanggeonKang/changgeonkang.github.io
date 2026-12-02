@@ -1,4 +1,5 @@
 import {physicalBarrier,rasterPolygon,rasterSegment} from './explore-surfaces.js';
+import {indexRoadBoundary} from './road-boundary-index.js';
 
 // Grazing clearings around the actual shore, in walking order around each bank.
 // Links are choices of destination; the ground between them determines the walk.
@@ -35,38 +36,79 @@ function pondTerrain(world){
     for(let i=0;i<shore.p.length;i++)stamp(shore.p[i],shore.p[(i+1)%shore.p.length],radius,value);
   }
   shoreline(shoreRange,1);
-  for(const area of world.D.areas)if(area.k==='water'||area.k==='parking')rasterPolygon(grid,area,0);
-  shoreline(1.2,0); // Include the curved bank between cell centres and the actual bridge deck.
+  rasterPolygon(grid,shore,1);
+  for(const island of shore.holes||[])rasterPolygon(grid,{p:island},0);
+  for(const area of world.D.areas)if((area.k==='water'&&area!==shore)||area.k==='parking')rasterPolygon(grid,area,0);
   for(const building of world.D.buildings)rasterPolygon(grid,building,0);
   for(const fence of world.D.barriers)if(physicalBarrier(fence))
     for(let i=1;i<fence.p.length;i++)stamp(fence.p[i-1],fence.p[i],1.05,0);
-  for(const road of world.D.roads)if(road.bridge&&road.drivable)
+  for(const road of world.D.roads)if(road.bridge)
     for(let i=1;i<road.p.length;i++)stamp(road.p[i-1],road.p[i],road.width/2+3,0);
   for(const [x,z,r] of [[55.2,216.1,3.75],...(world.pondPlantings||[])])stamp([x,z],[x,z],r+.85,0);
+  for(const [x,z,width] of world.pondFountains||[])stamp([x,z],[x,z],width+1,0);
   for(const [x,z] of world.canopy?.crowns||[]){
     if(x>=x0&&x<x0+w&&z>=z0&&z<z0+h)stamp([x,z],[x,z],1.05,0);
   }
   function surface(x,z){return G.d[(Math.floor(z)-G.z0)*G.w+Math.floor(x)-G.x0];}
-  for(let k=0;k<grid.d.length;k++)if(grid.d[k]&&surface(x0+k%w,z0+Math.floor(k/w))>=8)grid.d[k]=0;
-  // Reserve room on both sides of the leader so the pair following it can turn,
-  // with extra shoreline clearance even where the mapped road overrides water.
-  const wide=new Uint8Array(w*h);
-  for(let j=2;j<h-2;j++)for(let i=2;i<w-2;i++){
-    const k=j*w+i;if(!grid.d[k])continue;
-    let open=true;
-    for(let z=-2;z<=2&&open;z++)for(let x=-2;x<=2;x++)if(!grid.d[k+z*w+x]){open=false;break;}
-    wide[k]=Number(open);
+  const rings=[shore.p,...(shore.holes||[])];
+  const inside=indexRoadBoundary(rings,{x0,z0,x1:x0+w,z1:z0+h});
+  for(let k=0;k<grid.d.length;k++)if(grid.d[k]){
+    const x=x0+k%w+.5,z=z0+Math.floor(k/w)+.5,s=surface(x,z);
+    if(s>=9 || (s===8&&!inside(x,z)))grid.d[k]=0;
   }
   function index(x,z){
     const i=Math.floor(x)-x0,j=Math.floor(z)-z0;
     return i>=0&&j>=0&&i<w&&j<h?j*w+i:-1;
   }
-  const dry=(x,z)=>grid.d[index(x,z)]===1;
+  const canTravel=(x,z)=>grid.d[index(x,z)]===1;
+  // Exact polygon edges in nearby eight-metre bins keep flotation smooth
+  // across the bank without scanning the entire shoreline for every bird.
+  const cell=8,bins=new Map(),key=(i,j)=>i*65536+j;
+  for(const ring of rings)for(let i=0;i<ring.length;i++){
+    const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1];
+    const edge=[a[0],a[1],dx,dz,dx*dx+dz*dz||1];
+    for(let j=Math.floor(Math.min(a[1],b[1])/cell)-1;j<=Math.floor(Math.max(a[1],b[1])/cell)+1;j++)
+      for(let n=Math.floor(Math.min(a[0],b[0])/cell)-1;n<=Math.floor(Math.max(a[0],b[0])/cell)+1;n++){
+        const id=key(n,j);if(!bins.has(id))bins.set(id,[]);bins.get(id).push(edge);
+      }
+  }
+  function waterDepth(x,z){
+    let d2=cell*cell;
+    for(const [ax,az,dx,dz,den] of bins.get(key(Math.floor(x/cell),Math.floor(z/cell)))||[]){
+      const px=x-ax,pz=z-az,t=Math.max(0,Math.min(1,(px*dx+pz*dz)/den));
+      d2=Math.min(d2,(px-dx*t)**2+(pz-dz*t)**2);
+    }
+    return (inside(x,z)?1:-1)*Math.sqrt(d2);
+  }
+  const dryGrid={...grid,d:grid.d.slice()};
+  rasterPolygon(dryGrid,shore,0);
+  for(const ring of rings)for(let i=0;i<ring.length;i++)
+    rasterSegment(dryGrid,ring[i],ring[(i+1)%ring.length],1.2,k=>{dryGrid.d[k]=0;});
+  const dry=makePaths(dryGrid,index,surface);
+  // Cross the bank to enter or leave the water. Walking along the exact
+  // land/water seam makes consecutive geese repeatedly dip in and out.
+  const mixed=makePaths(grid,index,surface,(x,z)=>Math.abs(waterDepth(x,z))<3?12:0);
+  const result={canTravel,waterDepth,dry,mixed,surface};
+  terrainCache.set(cacheKey,result);return result;
+}
+
+function makePaths(mask,index,surface,bankCost){
+  const {x0,z0,w,h}=mask;
+  // Reserve room on both sides of the leader so the pair following it can turn,
+  // with extra shoreline clearance even where the mapped road overrides water.
+  const wide=new Uint8Array(w*h);
+  for(let j=2;j<h-2;j++)for(let i=2;i<w-2;i++){
+    const k=j*w+i;if(!mask.d[k])continue;
+    let open=true;
+    for(let z=-2;z<=2&&open;z++)for(let x=-2;x<=2;x++)if(!mask.d[k+z*w+x]){open=false;break;}
+    wide[k]=Number(open);
+  }
   const stride=2,cols=Math.ceil(w/stride),rows=Math.ceil(h/stride),total=cols*rows;
   const point=k=>[x0+(k%cols)*stride+.5,z0+Math.floor(k/cols)*stride+.5];
-  const open=new Uint8Array(total),road=new Uint8Array(total);
+  const open=new Uint8Array(total),costAt=new Uint8Array(total);
   for(let k=0;k<total;k++){
-    const [x,z]=point(k);open[k]=wide[index(x,z)]||0;road[k]=Number(surface(x,z)===2);
+    const [x,z]=point(k);open[k]=wide[index(x,z)]||0;
+    if(open[k])costAt[k]=(surface(x,z)===2?9:0)+(bankCost?bankCost(x,z):0);
   }
   const dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
   const steps=dirs.map(([dx,dz])=>dx+dz*cols),exits=new Uint8Array(total);
@@ -112,7 +154,7 @@ function pondTerrain(world){
     }
     return true;
   }
-  // Shortest dry route on a two-metre grid. Grass is cheaper than the road,
+  // Shortest traversable route on a two-metre grid. Grass is cheaper than the road,
   // so encounters tend to be crossings rather than walks along a traffic lane.
   function path(start,end){
     if(start<0||end<0)return null;
@@ -151,7 +193,7 @@ function pondTerrain(world){
         }
         for(let dir=0;dir<dirs.length;dir++){
           if(!(exits[k]&(1<<dir)))continue;
-          const n=k+steps[dir],cost=costs[k]+(dir>=4?14:10)+(road[k]+road[n])*9;
+          const n=k+steps[dir],cost=costs[k]+(dir>=4?14:10)+costAt[k]+costAt[n];
           if(cost>=costs[n])continue;
           costs[n]=cost;came[n]=k;(buckets[cost+estimate(n)]??=[]).push(n);
         }
@@ -159,14 +201,14 @@ function pondTerrain(world){
     }
     return null;
   }
-  const result={dry,nearest,path,point,surface};
-  terrainCache.set(cacheKey,result);return result;
+  return {nearest,path,point,corridor};
 }
 
 export function createPondWalk(world,random=Math.random){
-  const ground=pondTerrain(world),trail=[];
-  let end=ground.nearest(54,207,true),station=0,origin='carillon',destination='westLawn';
-  let visits=0,pause=0,pace=1,phase=random()*Math.PI*2,waiting=false;
+  const habitat=pondTerrain(world),ground=habitat.dry,trail=[];
+  let end=ground.nearest(65,281,true),station=0,origin='carillon',destination='westLawn';
+  let visits=0,pause=0,pace=1,phase=random()*Math.PI*2,waiting=false,swimAfter=0;
+  const openWater=[[48,239],[72,246],[90,208],[65,178],[56,153],[6,282],[-3,294]];
   const visited=new Map([['carillon',0]]);
   function append(points){
     for(const [x,z] of points){
@@ -179,9 +221,32 @@ export function createPondWalk(world,random=Math.random){
     if(!points)return false;
     append(points);end=next;return true;
   }
-  // Spawn a complete flock with its tail already on the carillon lawn. The
-  // northern crossing leads out to several banks instead of back to the start.
-  extend(40,213,true);extend(8,206.1,false);extend(...clearings.westLawn,true);
+  const pathLength=points=>points.reduce((sum,p,i)=>sum+(i?length(points[i-1],p):0),0);
+  function swimPath(next,water,limit){
+    const via=habitat.mixed.nearest(...water,false);
+    if(via<0||habitat.waterDepth(...ground.point(via))<4)return null;
+    const out=habitat.mixed.path(end,via),back=habitat.mixed.path(via,next);
+    if(!out||!back||pathLength(out)+pathLength(back)>limit)return null;
+    // Round the turn between the two independently planned paths in open water.
+    const p=out.at(-1),a=out.at(-2),b=back[1];
+    if(a&&b){
+      const span=Math.min(3,length(p,a)/2,length(p,b)/2);
+      const pull=q=>q.map((v,i)=>p[i]+(v-p[i])*span/length(q,p));
+      const before=pull(a),after=pull(b);
+      if(habitat.mixed.corridor(before,after)){
+        const mid=before.map((v,i)=>(v+2*p[i]+after[i])/4);
+        out.splice(-1,1,before,mid,after);
+      }
+    }
+    return [...out,...back.slice(1)];
+  }
+  // From the bridge the first crossing is visible on the open water. Approach
+  // from the gently sloping southern bank and land near the carillon garden.
+  extend(64,264,true);
+  const landing=ground.nearest(...clearings.carillon,true);
+  const firstSwim=swimPath(landing,[52,242],180);
+  if(firstSwim){append(firstSwim);end=landing;}
+  extend(8,206.1,false);extend(...clearings.westLawn,true);
   station=Math.min(14,trail.at(-1).s);
   function nextLeg(){
     visited.set(destination,++visits);
@@ -190,12 +255,18 @@ export function createPondWalk(world,random=Math.random){
     })).sort((a,b)=>b.score-a.score);
     for(const {name} of options){
       const [x,z]=clearings[name],next=ground.nearest(x+(random()-.5)*7,z+(random()-.5)*7,true);
-      const points=ground.path(end,next);
+      let points=ground.path(end,next);
       if(!points||points.length<2)continue;
-      const total=points.reduce((sum,p,i)=>sum+(i?length(points[i-1],p):0),0);
+      const total=pathLength(points);
       // A pinched shore or a closed passage must not turn a neighbouring meadow
       // into a detour all the way around the pond.
       if(total>length(ground.point(end),ground.point(next))*2.65+12)continue;
+      if(station>=swimAfter){
+        const a=ground.point(end),b=ground.point(next);
+        const pin=openWater.reduce((best,p)=>length(a,p)+length(p,b)<length(a,best)+length(best,b)?p:best);
+        const swim=swimPath(next,[pin[0]+(random()-.5)*5,pin[1]+(random()-.5)*5],total*1.6+45);
+        if(swim){points=swim;swimAfter=station+pathLength(swim)+140+random()*90;}
+      }
       append(points);origin=destination;destination=name;end=next;return;
     }
   }
@@ -223,7 +294,7 @@ export function createPondWalk(world,random=Math.random){
       for(let lag=0;lag<=13&&vergeClear;lag+=1.5){
         for(const across of [-1.3,0,1.3]){
           const p={};sample(station-lag,across,p);
-          if(ground.surface(p.x,p.z)===2){vergeClear=false;break;}
+          if(habitat.surface(p.x,p.z)===2||habitat.waterDepth(p.x,p.z)>0){vergeClear=false;break;}
         }
       }
       pause=vergeClear?5+random()*11:0;
@@ -231,6 +302,6 @@ export function createPondWalk(world,random=Math.random){
       while(trail.length>2&&trail[1].s<station-23)trail.shift();
     }
   }
-  return {dry:ground.dry,onGrass:(x,z)=>ground.surface(x,z)===0,advance,slot:(lag,across,out)=>sample(station-lag,across,out),
+  return {canTravel:habitat.canTravel,waterDepth:habitat.waterDepth,onGrass:(x,z)=>habitat.surface(x,z)===0,advance,slot:(lag,across,out)=>sample(station-lag,across,out),
     get resting(){return waiting&&pause>0;}};
 }

@@ -3,6 +3,7 @@ import {createPondWalk} from './goose-roaming.js';
 
 const count=17,gravity=9.81;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 const angleDelta=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
 
 // The swept kart footprint is a rounded capsule around its longitudinal
@@ -27,12 +28,13 @@ function touchesBird(bird,beforeX,beforeZ,previous,kart){
 }
 
 export function createGooseFlock(scene,world,groundAt,random=Math.random){
-  const route=createPondWalk(world,random),dry=route.dry,models=createGooseModels(scene,count);
+  const pond=world.D.areas.find(a=>a.id===-20786142),waterY=world.waterLevels.get(pond);
+  const route=createPondWalk(world,random),canTravel=route.canTravel,models=createGooseModels(scene,count,waterY);
   const birds=Array.from({length:count},(_,i)=>{
     const row=Math.floor((i+1)/2),side=i===0?0:i%2?1:-1;
     return {x:0,y:0,z:0,heading:0,stride:i*2.39,flap:i*.91,flight:0,tilt:0,bank:0,
       mode:'walking',lag:row*1.44+(side<0?.42:0),side:side*(.89+.15*Math.sin(i*2.2))+.32*Math.sin(row),
-      phase:i*2.39,vx:0,vy:0,vz:0,rearm:0,graze:0,look:0};
+      phase:i*2.39,vx:0,vy:0,vz:0,rearm:0,graze:0,look:0,swim:0,wake:0};
   });
   const target={};
   let time=0,lastKart=null,wasNear=false;
@@ -40,10 +42,35 @@ export function createGooseFlock(scene,world,groundAt,random=Math.random){
     const weave=.24*Math.sin(time*.53+b.phase)+.15*Math.sin(time*.21+b.phase*1.7);
     route.slot(b.lag-.19*Math.sin(time*.43+b.phase),b.side+weave,target);
   }
+  const surface={y:0,swim:0,wake:0};
+  function readSurface(b){
+    const inset=route.waterDepth(b.x,b.z);
+    surface.swim=0;surface.wake=0;
+    if(inset<=-.65){surface.y=groundAt(b.x,b.z);return;}
+    // The model origin is at the feet. At full draft the lower belly sits
+    // below the water mesh and the breast, folded wings and neck are exposed.
+    const draft=.28,bob=.012*Math.sin(time*2.2+b.phase)+.005*Math.sin(time*3.1+b.z*.4);
+    const floatY=waterY-draft+bob;
+    // A 5 m ground triangle can straddle the shoreline. Follow its actual
+    // slope until the pond is deep enough to lift the bird off its feet.
+    if(inset>=7.1){surface.y=floatY;surface.swim=1;surface.wake=1;return;}
+    let bed=groundAt(b.x,b.z);
+    const deep=smooth((inset-2.5)/4.6);
+    bed+=deep*(Math.min(bed,waterY-.75)-bed);
+    const shore=smooth((inset+.65)/1.3);
+    surface.swim=shore*smooth((waterY-bed)/draft);
+    surface.y=bed+shore*Math.max(0,floatY-bed);
+    surface.wake=surface.swim*smooth((inset-1.4)/1.3);
+  }
+  function settle(b){
+    readSurface(b);b.y=surface.y;b.swim=surface.swim;b.wake=surface.wake;
+    if(b.mode!=='returning')b.mode=b.swim>=.5?'swimming':'walking';
+  }
   function groundFormation(){
     for(const b of birds){
-      slot(b);b.x=target.x;b.z=target.z;b.y=groundAt(b.x,b.z);b.heading=target.heading;
+      slot(b);b.x=target.x;b.z=target.z;b.heading=target.heading;
       b.mode='walking';b.flight=0;b.tilt=0;b.bank=0;b.rearm=0;b.graze=0;b.look=0;
+      settle(b);
     }
     separate(Infinity);
     models.update(birds);
@@ -67,10 +94,10 @@ export function createGooseFlock(scene,world,groundAt,random=Math.random){
         if(overlap<.0001)continue;
         const share=airA&&!airB?.16:airB&&!airA?.84:.5;
         let da=Math.min(limit,share*overlap),db=Math.min(limit,(1-share)*overlap);
-        if(!dry(a.x+ux*da,a.z+uz*da)){da=0;db=Math.min(limit,overlap);}
-        if(!dry(b.x-ux*db,b.z-uz*db)){
+        if(!canTravel(a.x+ux*da,a.z+uz*da)){da=0;db=Math.min(limit,overlap);}
+        if(!canTravel(b.x-ux*db,b.z-uz*db)){
           db=0;const more=Math.min(limit,overlap);
-          if(dry(a.x+ux*more,a.z+uz*more))da=more;
+          if(canTravel(a.x+ux*more,a.z+uz*more))da=more;
         }
         if(da){a.x+=ux*da;a.z+=uz*da;a.shifted=true;}
         if(db){b.x-=ux*db;b.z-=uz*db;b.shifted=true;}
@@ -78,7 +105,7 @@ export function createGooseFlock(scene,world,groundAt,random=Math.random){
       }
       if(!adjusted)break;
     }
-    for(const b of birds)if(b.shifted&&b.mode!=='airborne')b.y=groundAt(b.x,b.z);
+    for(const b of birds)if(b.shifted&&b.mode!=='airborne')settle(b);
   }
   function launch(b,kart,speed){
     const along=Math.atan2(kart.vx,kart.vz);
@@ -90,42 +117,42 @@ export function createGooseFlock(scene,world,groundAt,random=Math.random){
     const reach=travel*horizontal;
     let room=0;
     for(let d=.35;d<=reach+.35;d+=.35){
-      if(!dry(b.x+dx*d,b.z+dz*d))break;
+      if(!canTravel(b.x+dx*d,b.z+dz*d))break;
       room=d;
     }
     const v=Math.min(horizontal,room/travel);
     b.vx=dx*v;b.vz=dz*v;b.mode='airborne';b.airTime=0;b.launchHeading=heading;b.launchSide=side;
-    b.rearm=1.3;b.graze=0;b.look=0;
+    b.rearm=1.3;b.graze=0;b.look=0;b.swim=0;b.wake=0;
   }
   function airborne(b,dt){
     const drag=Math.exp(-.6*dt),advance=(1-drag)/.6;
     const x=b.x+b.vx*advance,z=b.z+b.vz*advance;
-    if(dry(x,z)){b.x=x;b.z=z;}else{b.vx=0;b.vz=0;}
+    if(canTravel(x,z)){b.x=x;b.z=z;}else{b.vx=0;b.vz=0;}
     b.vx*=drag;b.vz*=drag;b.y+=b.vy*dt-.5*gravity*dt*dt;b.vy-=gravity*dt;
     b.airTime+=dt;b.flight=Math.min(1,b.airTime*9);b.flap+=dt*(13.5+1.5*Math.sin(b.phase));
     b.heading+=angleDelta(b.heading,b.launchHeading)*(1-Math.exp(-6*dt));
     b.tilt=clamp(b.vy*.065,-.34,.47)*b.flight;
     b.bank=b.launchSide*.19*Math.sin(Math.min(1,b.airTime*2.5)*Math.PI);
-    const floor=groundAt(b.x,b.z);
-    if(b.vy<=0 && b.y<=floor){
-      b.y=floor;b.mode='returning';b.rearm=1.3;b.bank=0;
+    readSurface(b);
+    if(b.vy<=0 && b.y<=surface.y){
+      b.y=surface.y;b.swim=surface.swim;b.wake=surface.wake;b.mode='returning';b.rearm=1.3;b.bank=0;
     }
   }
-  function walk(b,dt){
+  function follow(b,dt){
     slot(b);
     const dx=target.x-b.x,dz=target.z-b.z,d=Math.hypot(dx,dz);
     const catchup=b.mode==='returning',move=Math.min(d,dt*(catchup?2.7:2.1));
     const oldX=b.x,oldZ=b.z;
     if(d>.0001){
       let heading=Math.atan2(dx,dz);
-      if(dry(b.x+Math.sin(heading)*move,b.z+Math.cos(heading)*move)){
+      if(canTravel(b.x+Math.sin(heading)*move,b.z+Math.cos(heading)*move)){
         b.x+=dx/d*move;b.z+=dz/d*move;
       }else{
         // Walk around the obstruction on the side nearer this bird's slot.
         const sign=b.side>=0?1:-1;
         for(const turn of [.60,-.60,1.15,-1.15,1.65,-1.65]){
           const angle=heading+turn*sign,x=b.x+Math.sin(angle)*move,z=b.z+Math.cos(angle)*move;
-          if(dry(x,z)){b.x=x;b.z=z;break;}
+          if(canTravel(x,z)){b.x=x;b.z=z;break;}
         }
       }
       if(b.x!==oldX || b.z!==oldZ)heading=Math.atan2(b.x-oldX,b.z-oldZ);
@@ -133,12 +160,13 @@ export function createGooseFlock(scene,world,groundAt,random=Math.random){
         b.heading+=angleDelta(b.heading,heading)*(1-Math.exp(-6.5*dt));
     }
     if(catchup&&d<.38)b.mode='walking';
-    const resting=route.resting&&!catchup;
+    settle(b);
+    const resting=route.resting&&!catchup&&b.swim<.1;
     const graze=resting&&route.onGrass(b.x,b.z)?(.5+.5*Math.sin(time*(.94+.19*Math.cos(b.phase))+b.phase))**1.5:0;
     const blend=1-Math.exp(-4.4*dt);
     b.graze+=(graze-b.graze)*blend;
     b.look+=((resting?.40*Math.sin(time*.69+b.phase):0)-b.look)*blend;
-    b.y=groundAt(b.x,b.z);b.stride+=Math.hypot(b.x-oldX,b.z-oldZ)*6.2;
+    b.stride+=Math.hypot(b.x-oldX,b.z-oldZ)*(6.2-2.2*b.swim)+dt*.8*b.swim;
     b.flight=Math.max(0,b.flight-2.5*dt);b.tilt*=Math.exp(-9*dt);b.flap+=dt*10*b.flight;
   }
   groundFormation();
@@ -164,7 +192,7 @@ export function createGooseFlock(scene,world,groundAt,random=Math.random){
       b.rearm=Math.max(0,b.rearm-dt);
       if(b.mode==='airborne')airborne(b,dt);
       else{
-        walk(b,dt);
+        follow(b,dt);
         if(canHit&&!b.rearm&&touchesBird(b,beforeX,beforeZ,lastKart,kart))launch(b,kart,speed);
       }
     }

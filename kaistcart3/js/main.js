@@ -6,6 +6,7 @@ import {Vehicle,RIDE} from './vehicle-physics.js';
 import {FixedStepper} from './race-sim.js';
 import {resetFreeDrive,stepFreeDrive,switchDriveAccess} from './free-drive.js';
 import {createFreeRoamAccess} from './drivable-access.js';
+import {createCurbGround} from './curb-ride.js';
 import {Particles,Skids,Post} from './fx.js';
 import {Sfx} from './audio.js';
 import {createCampusMap} from './campus-map.js';
@@ -47,14 +48,18 @@ addEventListener('resize', resize);
 
 
 const sfx=new Sfx(),stepper=new FixedStepper(),v2=new THREE.Vector2(),v3=new THREE.Vector3();
-const P={body:new Vehicle({groundAt:gAt,surfaceAt:surfAt}),shake:0,steer:0};
+let roamAccess,roamGround;
+function kartGround(x,z,level){
+  return (roamGround && P.access===roamAccess?roamGround:gAt)(x,z,level);
+}
+const P={body:new Vehicle({groundAt:kartGround,surfaceAt:surfAt}),shake:0,steer:0};
 const ev={J:0,hit:0};
 let dust,skids,atlas,mode='load',T=0,last=0,lastHud=-1,lookYaw=0,lookPitch=0,streetCamera=false,drag=null;
 const keymap={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ShiftLeft:'drift',ShiftRight:'drift'};
 const keys={},pressed=new Map();
 const viewButton=$('viewBtn');
 const freeDriveButton=$('freeDriveBtn');
-let roamAccess,roadDeparture,driveNotice='',noticeUntil=0;
+let roadDeparture,driveNotice='',noticeUntil=0;
 function updateKeys(){for(const k of Object.values(keymap))keys[k]=false;for(const k of pressed.values())keys[k]=true;}
 function clearInputs(){pressed.clear();updateKeys();drag=null;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
 function stopMotion(){clearInputs();stepper.reset();sfx.quiet();last=0;}
@@ -78,7 +83,10 @@ function toggleFreeDrive(){
   if(mode!=='drive')return;
   const enabling=P.access===W.access;
   const previousPose={x:P.x,z:P.z,th:P.th,groundHint:P.body.y-P.body.rideHeight};
-  if(enabling && !roamAccess)roamAccess=createFreeRoamAccess(W);
+  if(enabling && !roamAccess){
+    roamAccess=createFreeRoamAccess(W);
+    roamGround=createCurbGround(W,gAt);
+  }
   const target=enabling?roamAccess:W.access;
   const result=switchDriveAccess(P,target,()=>atlas.nearestRoad(P.x,P.z)||roadDeparture);
   if(result){
@@ -171,7 +179,7 @@ function updateCamera(dt) {
     lookYaw*=Math.exp(-dt*5);
     if(Math.abs(lookYaw)<.005){lookYaw=0;arrivalLook=false;}
   }
-  const gy = gAt(P.x, P.z, P.body.y - RIDE);
+  const gy = kartGround(P.x, P.z, P.body.y - RIDE);
   const spd = Math.hypot(P.vx, P.vz);
   const ty = spd > 4 && P.vf > 0 ? P.th + angDiff(Math.atan2(P.vx, P.vz), P.th) * .55 : P.th; // lean toward the travel direction: drifts show their slip angle
   if (cam.snap) { cam.yaw = P.th; cam.y = gy; }

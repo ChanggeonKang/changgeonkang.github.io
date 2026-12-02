@@ -82,7 +82,27 @@ function footGeometry() {
   return join([[shank,0xdb852c],[foot,0xeb973c],[oval(0,.026,-.001,.021,.020,.025),0xe99435]]);
 }
 
-export function createGooseModels(scene,count) {
+// Two thin crests flare out from the shoulders and fade towards the tail.
+function wakeGeometry(){
+  const vertices=[],colors=[],indices=[],tint=new T.Color(0xc2d7ca);
+  for(const side of [-1,1]){
+    const start=vertices.length/3;
+    for(let i=0;i<=12;i++){
+      const t=i/12,x=.15+.34*t+.055*Math.sin(t*Math.PI),z=.03-t*.92;
+      const width=.005+.019*Math.sin(t*Math.PI);
+      for(const edge of [-1,1]){
+        vertices.push(side*(x+edge*width),0,z);
+        colors.push(tint.r,tint.g,tint.b,.4*Math.sin(Math.PI*t)**.7);
+      }
+      if(i>0){const a=start+2*i;indices.push(a-2,a-1,a,a,a-1,a+1);}
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,4));g.setIndex(indices);return g;
+}
+
+export function createGooseModels(scene,count,waterY) {
   const flock=new T.Group();flock.name='Duck Pond goose flock';flock.visible=false;scene.add(flock);
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86});
   const sphere=new T.Sphere();
@@ -105,6 +125,11 @@ export function createGooseModels(scene,count) {
   const wings=wingParts();
   const left=batch('left wings',join(wings,true)),right=batch('right wings',join(wings));
   const feet=batch('webbed feet',footGeometry(),count*2);
+  const wakes=new T.InstancedMesh(wakeGeometry(),new T.MeshBasicMaterial({
+    vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true
+  }),count);
+  wakes.name='Goose paddling wakes';wakes.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  wakes.boundingSphere=sphere;wakes.count=0;flock.add(wakes);
 
   const root=new T.Object3D(),part=new T.Object3D(),world=new T.Matrix4(),headAt=new T.Vector3();
   const tint=new T.Color();
@@ -119,26 +144,34 @@ export function createGooseModels(scene,count) {
   const bounds=new T.Box3(),point=new T.Vector3();
   function update(birds){
     const n=Math.min(birds.length,count);
-    bounds.makeEmpty();
+    let wakeCount=0;bounds.makeEmpty();
     for(let i=0;i<n;i++){
-      const {x,y,z,heading=0,stride=0,flight=0,flap=0,tilt=0,bank=0,graze=0,look=0}=birds[i];
+      const {x,y,z,heading=0,stride=0,flight=0,flap=0,tilt=0,bank=0,graze=0,look=0,swim=0,wake=0}=birds[i];
       bounds.expandByPoint(point.set(x,y,z));
-      const size=.93+(i*17%13)*.009,walking=1-flight,gait=Math.sin(stride),lift=.012*gait*gait*walking;
-      root.position.set(x,y+lift*size,z);root.rotation.set(-tilt,heading,-bank+gait*.027*walking,'YXZ');
+      const size=.93+(i*17%13)*.009,folded=1-flight,walking=folded*(1-swim),paddling=folded*swim;
+      const gait=Math.sin(stride),lift=.012*gait*gait*walking;
+      root.position.set(x,y+lift*size,z);root.rotation.set(-tilt,heading,-bank+gait*(.027*walking+.011*paddling),'YXZ');
       root.scale.setScalar(size);root.updateMatrix();body.setMatrixAt(i,root.matrix);
-      const stretch=flight*1.08+.055*Math.sin(stride+.35)*walking+graze*2.23;
+      const stretch=flight*1.08+.055*Math.sin(stride+.35)*walking+(.14+.026*gait)*paddling+graze*2.23;
       place(neck,i,0,.422,.186,stretch,look);
       headAt.set(0,.439,.044).applyQuaternion(part.quaternion);
       place(head,i,headAt.x,.422+headAt.y,.186+headAt.z,flight*.085+.033*gait*walking+graze*.62,look+.055*Math.sin(stride*.5+i)*walking);
       for(const side of [-1,1]){
         const phase=stride+(side<0?Math.PI:0);
-        place(feet,2*i+(side+1)/2,side*.071,Math.max(0,Math.sin(phase))*.057*walking+flight*.103-lift,
-          -.047+Math.cos(phase)*.081*walking-flight*.17,flight*.72);
-        place(side<0?left:right,i,side*.141,.410,.080,walking*1.16,side*(walking*1.41+flight*.105),
-          side*(walking*.035+flight*(.13+Math.sin(flap)*.86)),.72+.28*flight);
+        const beat=Math.sin(phase),paddle=paddling*(.065+.025*beat);
+        place(feet,2*i+(side+1)/2,side*(.071+.03*paddling),Math.max(0,beat)*.057*walking+paddle+flight*.103-lift,
+          -.047+Math.cos(phase)*(.081*walking+.115*paddling)-.09*paddling-flight*.17,flight*.72+paddling*(.56+.50*beat));
+        place(side<0?left:right,i,side*.141,.410,.080,folded*1.16,side*(folded*1.41+flight*.105),
+          side*(folded*.035+flight*(.13+Math.sin(flap)*.86)),.72+.28*flight);
+      }
+      if(wake>.02&&flight<.01){
+        part.position.set(x,waterY+.012,z);part.rotation.set(0,heading,0);
+        const spread=size*(.95+.05*gait)*wake;
+        part.scale.set(spread,1,spread);part.updateMatrix();wakes.setMatrixAt(wakeCount++,part.matrix);
       }
     }
-    for(const mesh of flock.children){mesh.count=mesh===feet?n*2:n;mesh.instanceMatrix.needsUpdate=true;}
+    for(const mesh of flock.children){mesh.count=mesh===feet?n*2:mesh===wakes?wakeCount:n;mesh.instanceMatrix.needsUpdate=true;}
+    wakes.visible=wakeCount>0;
     if(n){bounds.getBoundingSphere(sphere);sphere.radius+=1.5;}
     flock.visible=n>0;
   }
