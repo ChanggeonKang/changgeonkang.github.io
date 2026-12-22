@@ -6,10 +6,9 @@ import { Vehicle, RIDE } from './vehicle-physics.js';
 import { FixedStepper, syncRacer, updateProgress, resolveWalls } from './race-sim.js';
 import { resolveCourseBarrier } from './course-barriers.js';
 import { LapTracker, normalizeName } from './time-attack.js';
-import { createRecordsClient, recordDevice } from './leaderboard.js';
+import { createRecordsClient, recordDevice } from './leaderboard.js?v=github-records-1';
 import { stabilizeVehicle } from './stabilize.js';
-import { inputMask, ReplayUpload } from './replay-upload.js';
-import { replayPrediction, matchesReplay, restoreReplayState } from './replay-sync.js';
+import { inputMask, ReplayUpload } from './replay-upload.js?v=github-records-1';
 import { snapshotLeader, compareSplit, timingProgress } from './split-times.js';
 import { attachCheckpointTower } from './checkpoint-standings.js';
 import { ROLLOVER_RECOVERY_SECONDS, advanceRolloverTimer, recoverOverturned } from './rollover-recovery.js';
@@ -76,7 +75,7 @@ const tmp = { x: 0, z: 0, th: 0 }, v3 = new THREE.Vector3(), v2 = new THREE.Vect
 let dust, glow, skids;
 const stepper = new FixedStepper();
 let reverseHold = 0, telemetry = false, frameMs = 16.7;
-let lap, replay = null, practice = false, starting = false, waitingAtBoundary = false, localFinishAt = 0;
+let lap, replay = null, practice = false, starting = false;
 const records = createRecordsClient();
 let leaderboardEntries = [], leaderboardLeader = null, leaderSnapshot = null;
 
@@ -85,7 +84,6 @@ function placeGrid() {
   Object.assign(P, { x: tmp.x, z: tmp.z, th: tmp.th, vx: 0, vz: 0, vf: 0, vl: 0, wy: 0, steer: 0, drift: false, grip: 1,
     prog: 0, lost: false, off: false, wrong: 0, shake: 0, flipT: 0, recoveryT: 0, recoveryRetry: 0, done: 0, time: 0 });
   P.body.reset(P.x, P.z, P.th); stabilizeVehicle(P.body); syncRacer(P); reverseHold = 0; stepper.reset();
-  waitingAtBoundary = false; localFinishAt = 0;
   lap = new LapTracker(W.C.n); raceT = 0; cam.snap = true; leaderSnapshot = null;
   clearInputs();
   if (skids) skids.clear();
@@ -135,31 +133,6 @@ function trackProgress(dt) {
 }
 
 // ───────────────────────── effects ─────────────────────────
-function predictReplay() {
-  return replayPrediction(P, lap, reverseHold, raceT);
-}
-
-function reconcileReplay(server, prediction, replayAfter) {
-  if (matchesReplay(server, prediction)) return;
-  restoreReplayState(server, P, lap);
-  syncRacer(P);
-  reverseHold = server.driver.reverseHold;
-  raceT = server.raceT;
-  const dt = stepper.step;
-  const buttons = {};
-  replayAfter(mask => {
-    buttons.up = Boolean(mask & 1); buttons.down = Boolean(mask & 2);
-    buttons.left = Boolean(mask & 4); buttons.right = Boolean(mask & 8); buttons.drift = Boolean(mask & 16);
-    raceT += dt;
-    stepPlayer(dt, true, buttons);
-    trackProgress(dt);
-  });
-  if (!lap.completed && lap.valid) {
-    waitingAtBoundary = false;
-    localFinishAt = 0;
-  }
-}
-
 function effects(dt) {
   const b = P.body, s = Math.sin(P.th), c = Math.cos(P.th), spd = Math.hypot(P.vx, P.vz), gy = gAt(P.x, P.z), grounded = b.contacts > 0;
   const rx = P.x - s * 1.1, rz = P.z - c * 1.1, surf = surfAt(P.x, P.z);
@@ -307,8 +280,7 @@ function updateHud(dt) {
   setText('contactLabel', P.body.contacts ? (P.body.driftActive ? 'DRIFT · ' : '') + 'Contact ' + P.body.load.toFixed(1) + ' × static load' : 'Airborne · no contact');
   if (telemetry) setText('telemetryText', 'Pitch ' + (P.body.p * 180 / Math.PI).toFixed(1) + '° · Roll ' + (P.body.r * 180 / Math.PI).toFixed(1) + '° · Vertical ' + P.body.vy.toFixed(2) + ' m/s · ' + Math.round(1000 / frameMs) + ' FPS');
   $('telemetry').dataset.state = JSON.stringify({ x:P.x, z:P.z, heading:P.th, speed:spd, progress:P.prog, up:P.body.up, fps:1000/frameMs, checkpoints:lap.checkpoints.length, valid:lap.valid, mode:practice?'practice':'ranked' });
-  const verifying = waitingAtBoundary ? (replay?.error ? 'Connection interrupted · retrying verification…' : 'Checking your run with the server…') : '';
-  setText('msg', state !== 'race' ? '' : verifying || (P.done ? 'Finish line' : !lap.valid ? 'Invalid route · pause to restart' : P.flipT >= ROLLOVER_RECOVERY_SECONDS ? 'Recovering · clock keeps running' : P.flipT > .2 ? 'Auto recovery in ' + (ROLLOVER_RECOVERY_SECONDS - P.flipT).toFixed(1) + ' s · clock keeps running' : P.recoveryT > 0 ? 'Recovered · keep driving' : P.wrong > .8 ? 'Wrong way' : ''));
+  setText('msg', state !== 'race' ? '' : (P.done ? 'Finish line' : !lap.valid ? 'Invalid route · pause to restart' : P.flipT >= ROLLOVER_RECOVERY_SECONDS ? 'Recovering · clock keeps running' : P.flipT > .2 ? 'Auto recovery in ' + (ROLLOVER_RECOVERY_SECONDS - P.flipT).toFixed(1) + ' s · clock keeps running' : P.recoveryT > 0 ? 'Recovered · keep driving' : P.wrong > .8 ? 'Wrong way' : ''));
   if (helpT > 0) { helpT -= dt; if (helpT <= 0) $('help').style.opacity = 0; }
   // minimap
   const c = $('mini').getContext('2d'), S = $('mini').width, m = hud.m;
@@ -333,7 +305,7 @@ function renderRecords() {
     for (const entry of leaderboardEntries.slice(0, 10)) {
       const row = body.insertRow();
       if (entry.name === P.name) row.className = 'me';
-      for (const value of [entry.rank, entry.name, 'Server replay']) row.insertCell().textContent = String(value);
+      for (const value of [entry.rank, entry.name, entry.verification === 'pending' ? 'Verifying…' : 'Verified']) row.insertCell().textContent = String(value);
       const time = row.insertCell();
       if (entry.device === 'mobile') {
         const badge = document.createElement('span');
@@ -361,9 +333,9 @@ function finishRace() {
   P.done = 1;
   raceT = P.time;
   state = 'finish';
-  finT = localFinishAt ? Math.min(2.4, (performance.now() - localFinishAt) / 1000) : 0;
+  finT = 0;
   show('pause', false); show('touch', false);
-  if (practice || replay?.result?.status === 'finished') sfx.fanfare();
+  if (lap.completed) sfx.fanfare();
 }
 
 function updateResultTime() {
@@ -377,30 +349,24 @@ function updateResultTime() {
   if (practice) {
     $('resBest').textContent = 'Practice complete.';
   } else if (verified) {
-    $('resBest').textContent = 'Server replay verified · saved online';
+    $('resBest').textContent = 'Replay verified · saved online';
   } else if (replay.terminal) {
     $('resBest').textContent = 'Unranked lap · ' + (replay.error?.message || 'The server replay did not complete the course.');
   } else if (replay.error) {
-    $('resBest').textContent = 'Verification interrupted. ' + replay.error.message;
+    $('resBest').textContent = replay.error.message;
   } else {
-    const percent = Math.floor(100 * replay.confirmed / Math.max(1, replay.total));
-    $('resBest').textContent = 'Verifying your driving inputs… ' + percent + '%';
+    $('resBest').textContent = replay.phase === 'sending' ? 'Submitting your lap…'
+      : 'Verifying · your lap is on the leaderboard while it is replayed, usually 1–2 minutes. You can start another race.';
   }
 }
 
 function replayChanged(upload) {
-  if (upload !== replay) {
-    if (state === 'title' && upload.result?.status === 'finished') void refreshRecords();
-    return;
-  }
-  if (upload.result?.status === 'finished') {
-    P.time = upload.result.run.timeMs / 1000;
-    finishRace();
-    void refreshRecords();
-  } else if (upload.terminal && state !== 'finish') {
-    P.time = raceT;
-    finishRace();
-  }
+  // Once when the lap is accepted, and once when its outcome is known.
+  const stage = upload.terminal ? 'done' : upload.phase, changed = upload.shown !== stage;
+  upload.shown = stage;
+  if (changed && stage !== 'sending' && (upload === replay || state === 'title')) void refreshRecords();
+  if (upload !== replay) return;
+  if (upload.result?.status === 'finished') P.time = upload.result.run.timeMs / 1000;
   if (!$('results').classList.contains('hidden')) updateResultTime();
 }
 
@@ -422,10 +388,8 @@ async function startRace(isPractice = false) {
   sfx.init();
   try {
     const session = isPractice ? null : await records.start(name.name);
-    const upload = session ? new ReplayUpload(session, records, replayChanged, (server, prediction, replayAfter) => {
-      if (replay === upload) reconcileReplay(server, prediction, replayAfter);
-    }) : null;
-    if (replay && !replay.closed && !waitingAtBoundary) replay.dispose();
+    const upload = session ? new ReplayUpload(session, records, replayChanged) : null;
+    if (replay && !replay.closed) replay.dispose();
     replay = upload;
     P.name = name.name; $('playerName').value = P.name;
     try { localStorage.setItem('kaistcart2-replay-nickname', P.name); } catch {}
@@ -452,7 +416,7 @@ async function startRace(isPractice = false) {
   finally { starting = false; for (const id of ['startBtn', 'practiceBtn', 'againBtn', 'titleBtn', 'restartBtn', 'quitBtn']) $(id).disabled = false; $('startBtn').textContent = 'Start time attack'; }
 }
 function toTitle(refresh = true) {
-  if (replay && !replay.closed && !waitingAtBoundary) replay.dispose();
+  if (replay && !replay.closed) replay.dispose();
   replay = null; placeGrid(); state = 'title'; show('title', true); show('results', false); show('pause', false); show('hud', false); show('touch', false); sfx.quiet(); if (refresh) void refreshRecords();
 }
 let pausedState = 'race';
@@ -498,7 +462,6 @@ function simulate(dt) {
     if (countT <= 1) state = 'race';
   }
   const racing = state === 'race';
-  if (racing && waitingAtBoundary) return;
   if (racing) {
     if (countT > 0) { countT -= dt; if (countT <= 0) showCount(''); }
     raceT += dt;
@@ -507,14 +470,14 @@ function simulate(dt) {
   stepPlayer(dt, racing);
   if (racing) {
     trackProgress(dt);
-    if (lap.completed && !localFinishAt) localFinishAt = performance.now();
-    if (replay) {
-      replay.capture(mask, false, predictReplay);
-      // At a provisional finish the next packet confirms the result or lets
-      // the driver continue from the server's position.
-      if ((lap.completed || !lap.valid) && replay.used === 0) waitingAtBoundary = true;
-    } else if (lap.completed) {
+    if (replay) replay.capture(mask, P, reverseHold, lap.completed);
+    if (lap.completed) {
       P.time = lap.splitsMs.at(-1) / 1000;
+      replay?.finish(lap.splitsMs.at(-1));
+      finishRace();
+    } else if (replay && !lap.valid) {
+      replay.reject('The lap left the course route.');
+      P.time = raceT;
       finishRace();
     }
   } else if (state === 'finish') {

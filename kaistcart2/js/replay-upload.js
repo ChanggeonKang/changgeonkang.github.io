@@ -1,43 +1,27 @@
-export const FINISH_GRACE_TICKS = 240;
-export const REPLAY_VERSION = 4;
+import { SEGMENT_TICKS, packState } from './replay-state.js?v=github-records-1';
 
 export function inputMask(keys) {
   return (keys.up ? 1 : 0) | (keys.down ? 2 : 0) | (keys.left ? 4 : 0)
     | (keys.right ? 8 : 0) | (keys.drift ? 16 : 0);
 }
 
-function runs(bytes, length) {
-  const inputs = [];
-  for (let i = 0; i < length; i++) {
-    const last = inputs[inputs.length - 1];
-    if (last && last[1] === bytes[i]) last[0]++;
-    else inputs.push([1, bytes[i]]);
-  }
-  return inputs;
-}
+const REASONS = {
+  state_mismatch: 'The replay did not match this drive.',
+  invalid_route: 'The replay left the course.',
+  course_incomplete: 'The replay did not complete the course.',
+  outdated_game: 'The game was updated. Reload the page and try again.',
+};
 
-// The animation loop only records a byte. Encoding and network I/O run after
-// the current frame. Keep an unacknowledged packet intact for exact retries.
+// Records a ranked lap on this device, then submits it once at the finish.
 export class ReplayUpload {
-  constructor(session, client, changed, onSync = null) {
-    if (session.replayVersion !== REPLAY_VERSION || !Number.isSafeInteger(session.chunkTicks)
-      || session.chunkTicks < 1 || session.chunkTicks > 65536) {
-      throw new Error('This replay version has changed. Reload the game and try again.');
-    }
-    this.session = session;
-    this.client = client;
-    this.changed = changed;
-    this.onSync = onSync;
-    this.buffer = new Uint8Array(session.chunkTicks);
-    this.used = 0;
+  constructor(session, client, changed, {pollMs = 5000, giveUpMs = 600000} = {}) {
+    Object.assign(this, {session, client, changed, pollMs, giveUpMs});
+    this.inputs = [];
+    this.states = [];
     this.total = 0;
-    const durationMs = Date.parse(session.expiresAt) - Date.parse(session.startedAt);
-    this.maxTicks = durationMs > 0 ? Math.floor(durationMs * 240 / 1000) : 2 * 3600 * 240;
-    this.confirmed = 0;
-    this.pending = [];
-    this.sending = false;
-    this.closed = false;
-    this.terminal = false;
+    this.phase = 'driving';   // driving, sending, verifying
+    this.closed = false;      // the lap is over; nothing more is recorded
+    this.terminal = false;    // the outcome is final
     this.disposed = false;
     this.failures = 0;
     this.timer = null;
@@ -45,98 +29,77 @@ export class ReplayUpload {
     this.result = null;
   }
 
-  capture(mask, final = false, predict = null) {
-    if (this.disposed || this.closed || this.terminal) return;
-    this.buffer[this.used++] = mask;
+  /** Record one physics tick, called after the tick has been simulated. */
+  capture(mask, driver, reverseHold, finished) {
+    if (this.disposed || this.closed) return;
+    const last = this.inputs[this.inputs.length - 1];
+    if (last && last[1] === mask) last[0]++; else this.inputs.push([1, mask]);
     this.total++;
-    final ||= this.total >= this.maxTicks;
-    if (this.used < this.buffer.length && !final) return;
-    this.closed = final;
-    const expected = this.onSync && predict ? predict() : null;
-    this.pending.push({fromTick: this.total - this.used, length: this.used, bytes: this.buffer, final, expected});
-    this.buffer = final ? null : new Uint8Array(this.session.chunkTicks);
-    this.used = 0;
-    if (!this.sending && this.timer === null && !this.error) queueMicrotask(() => this.sendPending());
+    if (!finished && this.total % SEGMENT_TICKS === 0) this.states.push(structuredClone(packState(driver, reverseHold)));
+  }
+
+  finish(timeMs) {
+    if (this.disposed || this.closed) return;
+    this.timeMs = timeMs;
+    this.closed = true;
+    this.phase = 'sending';
+    void this.advance();
+  }
+
+  reject(message) {
+    if (this.disposed || this.closed) return;
+    this.closed = this.terminal = true;
+    this.result = {status: 'invalid'};
+    this.error = new Error(message);
   }
 
   retry() {
-    if (this.disposed || this.terminal) return;
-    clearTimeout(this.timer);
-    this.timer = null;
+    if (this.disposed || this.terminal || this.running) return;
     this.error = null;
-    void this.sendPending();
+    this.failures = 0;
+    this.since = null;
+    void this.advance();
   }
 
   dispose() {
     this.disposed = true;
     clearTimeout(this.timer);
-    this.pending.length = 0;
-    this.buffer = null;
+    this.inputs = this.states = null;
   }
 
-  async sendPending() {
-    if (this.sending || this.disposed || this.terminal) return;
-    this.sending = true;
+  async advance() {
+    clearTimeout(this.timer);
+    this.timer = null;
+    if (this.running) return;
+    this.running = true;
     try {
-      while (this.pending.length && !this.disposed && !this.terminal) {
-        const packet = this.pending[0];
-        packet.inputs ??= runs(packet.bytes, packet.length);
-        const result = await this.client.inputs(this.session, packet.fromTick, packet.inputs, packet.final, Boolean(this.onSync));
-        if (this.disposed) return;
+      if (this.phase === 'sending') {
+        await this.client.submit(this.session, this.inputs, this.states, this.timeMs);
+        this.phase = 'verifying';
+      } else {
+        const result = await this.client.result(this.session);
+        if (result.status === 'finished' && (!Number.isSafeInteger(result.run?.timeMs) || result.run.timeMs <= 0)) throw new Error('The verified time could not be read.');
         if (result.status === 'finished' || result.status === 'invalid') {
-          if (result.status === 'finished' && (result.ranked !== true || !Number.isSafeInteger(result.run?.timeMs) || result.run.timeMs <= 0)) {
-            throw new Error('The server could not confirm a ranked finish.');
-          }
           this.terminal = true;
           this.result = result;
-          this.pending.length = 0;
-          this.buffer = null;
-        } else {
-          if (result.status !== 'running' || result.nextTick !== packet.fromTick + packet.length) {
-            throw new Error('The server returned an unexpected replay position.');
-          }
-          if (this.onSync && !packet.final) {
-            if (result.state?.ticks !== result.nextTick) throw new Error('The records server did not return the confirmed driving state.');
-            // When catching up after a network outage, reconcile a recent packet.
-            // No inputs are dropped: earlier packets are still verified in order.
-            if (this.total - result.nextTick <= 2 * this.session.chunkTicks) {
-              this.onSync(result.state, packet.expected, visit => {
-                for (let p = 1; p < this.pending.length; p++) {
-                  const later = this.pending[p];
-                  for (let i = 0; i < later.length; i++) visit(later.bytes[i]);
-                }
-                for (let i = 0; i < this.used; i++) visit(this.buffer[i]);
-              });
-            }
-          }
-          this.pending.shift();
-          this.confirmed = result.nextTick;
-          if (packet.final) {
-            this.terminal = true;
-            this.result = {status: 'invalid'};
-          }
+          if (result.status === 'invalid') this.error = new Error(REASONS[result.reason] || 'The lap could not be verified.');
+          this.inputs = this.states = null;
         }
+      }
+      if (!this.terminal) {
         this.error = null;
-        this.failures = 0;
-        this.changed(this);
+        this.since ??= Date.now();
+        if (Date.now() - this.since > this.giveUpMs) this.error = new Error('Verification is taking longer than usual. Your lap is saved and will still be ranked.');
       }
+      this.failures = 0;
     } catch (error) {
-      if (this.disposed) return;
       this.error = error;
-      if (error.retryable === false) {
-        this.terminal = true;
-        this.pending.length = 0;
-        this.buffer = null;
-      } else {
-        this.failures++;
-        const delay = Math.min(30000, 1000 * 2 ** Math.min(5, this.failures - 1));
-        // Keep the queue moving if the player loses the connection mid-race.
-        // On the results screen the retry button remains available as well.
-        if (!this.closed || this.failures < 5) this.timer = setTimeout(() => this.retry(), delay);
-      }
-      this.changed(this);
-    } finally {
-      this.sending = false;
-    }
+      if (error.retryable === false) this.terminal = true;
+      else this.failures++;
+    } finally { this.running = false; }
+    if (this.disposed) return;
+    const waiting = !this.terminal && (!this.error || this.failures > 0) && this.failures < 6;
+    if (waiting) this.timer = setTimeout(() => void this.advance(), this.pollMs * Math.min(8, 2 ** this.failures));
+    this.changed(this);
   }
 }
