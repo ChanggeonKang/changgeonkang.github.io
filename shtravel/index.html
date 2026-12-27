@@ -1149,6 +1149,68 @@
       align-items: center;
       gap: 8px;
     }
+    .section-stack { display: flex; flex-direction: column; gap: 6px; }
+    .sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .hdr-links { display: flex; gap: 8px; }
+    .link-btn { font-size: 12px; text-decoration: underline; color: var(--link); font-weight: 600; }
+    .link-btn.muted { color: var(--muted-foreground); }
+    .link-btn.active-link { color: var(--primary); font-weight: 800; }
+    .today-metro-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+    .today-metro-label {
+      font-weight: 700;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+    .metro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card);
+      color: var(--foreground);
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .metro-pill.off {
+      opacity: 0.4;
+      background: transparent;
+      color: var(--muted-foreground);
+    }
+    .today-leg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: -2px 0 -2px 16px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      background: var(--card);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+    .metro-card-off { opacity: 0.42; }
   
   </style>
 </head>
@@ -1729,17 +1791,149 @@
       return ATTR_BY_ID[ref].name.replace(' (숙소)', '').replace(' (수향마을)', '').replace(' (PVG)', '');
     }
 
+    function distKm(la1, lo1, la2, lo2) {
+      const toRad = d => d * Math.PI / 180;
+      const dLa = toRad(la2 - la1), dLo = toRad(lo2 - lo1);
+      const a = Math.sin(dLa/2)**2 + Math.cos(toRad(la1))*Math.cos(toRad(la2))*Math.sin(dLo/2)**2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
     function calcRouteKm(pts) {
       let km = 0;
-      const toRad = d => d * Math.PI / 180;
       for (let i = 0; i < pts.length - 1; i++) {
         const [la1, lo1] = resolvePoint(pts[i]);
         const [la2, lo2] = resolvePoint(pts[i+1]);
-        const dLa = toRad(la2 - la1), dLo = toRad(lo2 - lo1);
-        const a = Math.sin(dLa/2)**2 + Math.cos(toRad(la1))*Math.cos(toRad(la2))*Math.sin(dLo/2)**2;
-        km += 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        km += distKm(la1, lo1, la2, lo2);
       }
       return km;
+    }
+
+    // Precomputed transit graph for automatic per-day ridden metro line inference
+    const METRO_ADJ = new Map();
+    const METRO_LINE_ORDER = new Map(METRO_LINES.map((l, i) => [l.id, i]));
+    function addMetroEdge(u, v, w) {
+      if (!METRO_ADJ.has(u)) METRO_ADJ.set(u, []);
+      METRO_ADJ.get(u).push([v, w]);
+    }
+    METRO_LINES.forEach(line => {
+      const stops = line.stops;
+      const stepCost = line.id === 'Maglev' ? 2.5 : 1.0;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i], b = stops[i+1];
+        if (!STATIONS[a] || !STATIONS[b]) continue;
+        addMetroEdge(`${a}|${line.id}`, `${b}|${line.id}`, stepCost);
+        addMetroEdge(`${b}|${line.id}`, `${a}|${line.id}`, stepCost);
+      }
+    });
+    Object.entries(STATIONS).forEach(([sid, st]) => {
+      const lines = st[4];
+      for (let i = 0; i < lines.length; i++) {
+        for (let j = i + 1; j < lines.length; j++) {
+          addMetroEdge(`${sid}|${lines[i]}`, `${sid}|${lines[j]}`, 6.0);
+          addMetroEdge(`${sid}|${lines[j]}`, `${sid}|${lines[i]}`, 6.0);
+        }
+      }
+    });
+
+    function nearStations(lat, lon) {
+      const all = Object.entries(STATIONS).map(([sid, st]) => ({ sid, d: distKm(lat, lon, st[0], st[1]), lines: st[4] }));
+      all.sort((a, b) => a.d - b.d);
+      const res = all.filter(x => x.d <= 1.2).slice(0, 4);
+      return res.length ? res : all.slice(0, 2);
+    }
+
+    function findLegMetro(refA, refB) {
+      const [la1, lo1] = resolvePoint(refA);
+      const [la2, lo2] = resolvePoint(refB);
+      const directKm = distKm(la1, lo1, la2, lo2);
+      if (directKm <= 1.15) return { walk: true, directKm, lines: [] };
+
+      const starts = nearStations(la1, lo1);
+      const ends = nearStations(la2, lo2);
+      const endMap = new Map(ends.map(e => [e.sid, e.d]));
+
+      const dist = new Map();
+      const prev = new Map();
+      const pq = [];
+      for (const s of starts) {
+        for (const lid of s.lines) {
+          const k = `${s.sid}|${lid}`;
+          const c = s.d * 7;
+          dist.set(k, c);
+          pq.push([c, k]);
+        }
+      }
+      let bestEnd = null, bestCost = Infinity;
+      while (pq.length) {
+        pq.sort((a, b) => a[0] - b[0]);
+        const [c, u] = pq.shift();
+        if (c > dist.get(u)) continue;
+        if (c >= bestCost) break;
+        const [sid] = u.split('|');
+        if (endMap.has(sid)) {
+          const total = c + endMap.get(sid) * 7;
+          if (total < bestCost) { bestCost = total; bestEnd = u; }
+        }
+        for (const [v, w] of (METRO_ADJ.get(u) || [])) {
+          const nc = c + w;
+          if (nc < (dist.get(v) ?? Infinity)) {
+            dist.set(v, nc);
+            prev.set(v, u);
+            pq.push([nc, v]);
+          }
+        }
+      }
+      const path = [];
+      let cur = bestEnd;
+      while (cur) {
+        path.unshift(cur);
+        cur = prev.get(cur);
+      }
+      const lines = [];
+      for (let i = 0; i < path.length - 1; i++) {
+        const [s1, l1] = path[i].split('|');
+        const [s2, l2] = path[i+1].split('|');
+        if (l1 === l2 && s1 !== s2 && !lines.includes(l1)) lines.push(l1);
+      }
+      if (!lines.length) return { walk: true, directKm, lines: [] };
+      return { walk: false, directKm, lines };
+    }
+
+    const routeMetroCache = new Map();
+    function analyzeRouteMetro(route) {
+      if (!route || route.pts.length < 2) return { lines: [], legs: [] };
+      const key = `${route.id}:${route.pts.join(',')}`;
+      if (routeMetroCache.has(key)) return routeMetroCache.get(key);
+      const usedSet = new Set();
+      const legs = [];
+      for (let i = 0; i < route.pts.length - 1; i++) {
+        const leg = findLegMetro(route.pts[i], route.pts[i+1]);
+        leg.lines.forEach(l => usedSet.add(l));
+        legs.push(leg);
+      }
+      const lines = [...usedSet].sort((a, b) => (METRO_LINE_ORDER.get(a) ?? 99) - (METRO_LINE_ORDER.get(b) ?? 99));
+      const result = { lines, legs };
+      routeMetroCache.set(key, result);
+      return result;
+    }
+
+    function getInferredMetroLines() {
+      const set = new Set();
+      if (state.todayMode) {
+        analyzeRouteMetro(getTodayRoute()).lines.forEach(l => set.add(l));
+        return set;
+      }
+      const targets = state.activeRoutes.size > 0
+        ? state.routes.filter(r => state.activeRoutes.has(r.id))
+        : state.routes;
+      targets.forEach(r => analyzeRouteMetro(r).lines.forEach(l => set.add(l)));
+      return set;
+    }
+
+    function getVisibleMetroLines() {
+      if (state.metroFilterMode === 'all') return null;
+      if (state.metroFilterMode === 'auto') return getInferredMetroLines();
+      return state.customMetroLines;
     }
 
     function loadSlotsFromStorage() {
@@ -1782,7 +1976,8 @@
       search: '',
       selectedBrandId: null,       // Highlight all branches of this brand
       isolateBrand: false,         // Hide other food brands when true
-      activeMetroLine: null,       // Highlight single metro line when set
+      metroFilterMode: 'all',      // 'all' | 'auto' (ridden lines only) | 'custom' (user-picked Set)
+      customMetroLines: new Set(),
       activeRoutes: new Set(['d1']),
       routes: cloneDefaultRoutes(),
       slots: loadSlotsFromStorage(),
@@ -2268,15 +2463,14 @@
       }
 
       // 5. Metro lines & stations
+      const visLines = getVisibleMetroLines();
       if (state.layers.metro) {
-        const activeML = state.activeMetroLine;
         METRO_LINES.forEach(line => {
-          const isHL = activeML === line.id;
-          const dim = activeML && !isHL;
+          if (visLines && !visLines.has(line.id)) return;
           ctx.save();
-          ctx.globalAlpha = dim ? 0.14 : (isHL ? 0.96 : 0.68);
+          ctx.globalAlpha = visLines ? 0.88 : 0.68;
           ctx.strokeStyle = line.color;
-          ctx.lineWidth = isHL ? (line.width || 3.2) + 2 : (line.width || 2.5);
+          ctx.lineWidth = visLines ? (line.width || 2.6) + 0.8 : (line.width || 2.5);
           if (line.dashed) ctx.setLineDash([7, 5]);
           ctx.beginPath();
           line.stops.forEach((sid, i) => {
@@ -2294,18 +2488,20 @@
         if (showStDot) {
           Object.entries(STATIONS).forEach(([sid, st]) => {
             const [la, lo, ko, zh, lines] = st;
-            const isInter = lines.length >= 2;
-            const inActive = !activeML || lines.includes(activeML);
+            if (visLines && !lines.some(lid => visLines.has(lid))) return;
+            const visibleStLines = visLines ? lines.filter(lid => visLines.has(lid)) : lines;
+            const isInter = visibleStLines.length >= 2 || (!visLines && lines.length >= 2);
             const [x, y] = project(la, lo);
             if (x < -20 || x > cw + 20 || y < -20 || y > ch + 20) return;
             const r = isInter ? (state.zoom >= 12.5 ? 4.3 : 3.2) : (state.zoom >= 13 ? 2.8 : 2.0);
             ctx.save();
-            ctx.globalAlpha = inActive ? 0.95 : 0.2;
+            ctx.globalAlpha = 0.95;
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fillStyle = pal.ringBg;
             ctx.fill();
-            ctx.strokeStyle = isInter ? (pal.dark ? '#E2E8F0' : '#334155') : METRO_LINES.find(l => l.id === lines[0])?.color || '#64748B';
+            const strokeLineId = visibleStLines[0] || lines[0];
+            ctx.strokeStyle = isInter ? (pal.dark ? '#E2E8F0' : '#334155') : (METRO_LINES.find(l => l.id === strokeLineId)?.color || '#64748B');
             ctx.lineWidth = isInter ? 1.8 : 1.3;
             ctx.stroke();
             ctx.restore();
@@ -2387,19 +2583,20 @@
         pendingLabels.push({ x, y: y + offsetY, text, color, priority, bold });
       }
 
-      // Station labels (when zoomed in OR single metro line highlighted)
-      if (state.layers.metro && (state.zoom >= 12.6 || state.activeMetroLine)) {
+      // Station labels (when zoomed in OR metro lines are filtered)
+      if (state.layers.metro && (state.zoom >= 12.6 || (visLines && state.zoom >= 11.8))) {
         Object.entries(STATIONS).forEach(([sid, st]) => {
           const [la, lo, ko, , lines] = st;
+          if (visLines && !lines.some(lid => visLines.has(lid))) return;
           const isInter = lines.length >= 2;
-          if (state.activeMetroLine) {
-            if (!lines.includes(state.activeMetroLine)) return;
+          if (visLines) {
+            if (state.zoom < 13.0 && !isInter) return;
           } else if (state.zoom < 13.8 && !isInter) {
             return;
           }
           const [x, y] = project(la, lo);
           if (x < 0 || x > cw || y < 0 || y > ch) return;
-          const prio = state.activeMetroLine ? (isInter ? 45 : 35) : (isInter ? 20 : 10);
+          const prio = visLines ? (isInter ? 45 : 30) : (isInter ? 20 : 10);
           queueLabel(x, y, ko.replace(/\(.*\)/,''), pal.muted, 13, prio, false);
         });
       }
@@ -2930,6 +3127,8 @@
       state.todayMode = true;
       state.todayDayId = chosenId;
       state.activeRoutes = new Set([chosenId]);
+      state.metroFilterMode = 'auto';
+      state.customMetroLines.clear();
       Object.assign(state.layers, { base:true, city:true, suburb:true, main:true, delivery:true, snack:true });
       state.selectedBrandId = null;
       state.isolateBrand = false;
@@ -2948,6 +3147,8 @@
 
     function exitTodayMode(targetMode) {
       state.todayMode = false;
+      state.metroFilterMode = 'all';
+      state.customMetroLines.clear();
       if (state.activeTab === 'today') switchTab('food');
       if (targetMode === 'all') {
         Object.assign(state.layers, { base:true, city:true, suburb:true, main:true, delivery:true, snack:true });
@@ -3148,14 +3349,17 @@
         const b = BRAND_BY_ID[state.selectedBrandId];
         text.textContent = `${b.name} 전지점 ${b.branches.length}곳 강조 중${state.isolateBrand ? ' (이 체인만 보기)' : ''}`;
         banner.classList.remove('hidden');
-      } else if (state.activeMetroLine) {
-        const ml = METRO_LINES.find(l => l.id === state.activeMetroLine);
-        text.textContent = `${ml.name} 강조 중`;
+      } else if (!state.todayMode && state.metroFilterMode !== 'all') {
+        const vis = getVisibleMetroLines();
+        const names = METRO_LINES.filter(l => vis && vis.has(l.id)).map(l => l.name.replace(' ★',''));
+        text.textContent = names.length ? `지하철: ${names.join(' · ')}만 표시 중` : '표시 중인 지하철 노선 없음';
         banner.classList.remove('hidden');
       } else if (state.todayMode) {
         const rt = getTodayRoute();
         const km = calcRouteKm(rt.pts).toFixed(1);
-        text.textContent = `오늘의 동선: ${rt.name} (${rt.pts.length}곳 · 약 ${km}km)`;
+        const vis = getVisibleMetroLines();
+        const mInfo = state.layers.metro ? ` · 노선 ${vis ? vis.size : METRO_LINES.length}개` : '';
+        text.textContent = `오늘의 동선: ${rt.name} (${rt.pts.length}곳 · 약 ${km}km${mInfo})`;
         banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
@@ -3163,15 +3367,19 @@
     }
 
     document.getElementById('clearFilterBtn').onclick = () => {
-      if (!state.mapPickMode && !state.selectedBrandId && !state.activeMetroLine && state.todayMode) {
+      if (!state.mapPickMode && !state.selectedBrandId && state.todayMode) {
         exitTodayMode();
         return;
       }
       state.mapPickMode = false;
       state.selectedBrandId = null;
       state.isolateBrand = false;
-      state.activeMetroLine = null;
+      if (!state.todayMode && state.metroFilterMode !== 'all') {
+        state.metroFilterMode = 'all';
+        state.customMetroLines.clear();
+      }
       updateFilterBanner();
+      renderTodayTab();
       renderFoodTab();
       renderMetroTab();
       ensurePulseLoop();
@@ -3240,6 +3448,8 @@
         if (state.todayMode) {
           state.todayDayId = id;
           state.activeRoutes = new Set([id]);
+          state.metroFilterMode = 'auto';
+          state.customMetroLines.clear();
           state.mapPickMode = false;
           fitRouteBounds(getTodayRoute());
           syncTopUI();
@@ -3254,6 +3464,7 @@
         if (state.activeRoutes.has(id)) state.activeRoutes.delete(id);
         else state.activeRoutes.add(id);
         syncTopUI();
+        updateFilterBanner();
         renderMetroTab();
         draw();
       };
@@ -3261,8 +3472,8 @@
     const dayAllBtn = document.getElementById('dayAllBtn');
     const dayNoneBtn = document.getElementById('dayNoneBtn');
     const dayExitTodayBtn = document.getElementById('dayExitTodayBtn');
-    if (dayAllBtn) dayAllBtn.onclick = () => { state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
-    if (dayNoneBtn) dayNoneBtn.onclick = () => { state.activeRoutes.clear(); syncTopUI(); renderMetroTab(); draw(); };
+    if (dayAllBtn) dayAllBtn.onclick = () => { state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); updateFilterBanner(); renderMetroTab(); draw(); };
+    if (dayNoneBtn) dayNoneBtn.onclick = () => { state.activeRoutes.clear(); syncTopUI(); updateFilterBanner(); renderMetroTab(); draw(); };
     if (dayExitTodayBtn) dayExitTodayBtn.onclick = () => exitTodayMode();
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -3280,7 +3491,10 @@
       btn.onclick = () => {
         const k = btn.dataset.layer;
         state.layers[k] = !state.layers[k];
-        syncTopUI(); draw();
+        syncTopUI();
+        updateFilterBanner();
+        if (k === 'metro' && state.todayMode) renderTodayTab();
+        draw();
       };
     });
 
@@ -3412,6 +3626,81 @@
       acts.appendChild(copyBtn);
       acts.appendChild(exitBtn);
       hero.appendChild(acts);
+
+      // Ridden metro lines filter row
+      const metroInfo = analyzeRouteMetro(rt);
+      const visLines = getVisibleMetroLines();
+      const metroRow = document.createElement('div');
+      metroRow.className = 'today-metro-row';
+      const mLbl = document.createElement('span');
+      mLbl.className = 'today-metro-label';
+      mLbl.textContent = '🚇 타는 노선:';
+      metroRow.appendChild(mLbl);
+
+      const pillIds = [...new Set([...metroInfo.lines, ...(state.metroFilterMode === 'custom' ? [...state.customMetroLines] : [])])];
+      if (!pillIds.length) {
+        const noneSpan = document.createElement('span');
+        noneSpan.className = 'slot-note';
+        noneSpan.textContent = '도보 위주';
+        metroRow.appendChild(noneSpan);
+      } else {
+        pillIds.sort((a, b) => (METRO_LINE_ORDER.get(a) ?? 99) - (METRO_LINE_ORDER.get(b) ?? 99));
+        pillIds.forEach(lid => {
+          const line = METRO_LINES.find(l => l.id === lid);
+          if (!line) return;
+          const isOn = state.layers.metro && (!visLines || visLines.has(lid));
+          const pill = document.createElement('button');
+          pill.className = `metro-pill ${isOn ? '' : 'off'}`;
+          pill.style.borderColor = isOn ? line.color : '';
+          pill.innerHTML = `<span class="day-dot" style="background:${line.color}"></span>${esc(line.name)}`;
+          pill.title = isOn ? `${line.name} 숨기기` : `${line.name} 표시하기`;
+          pill.onclick = () => {
+            state.layers.metro = true;
+            if (state.metroFilterMode === 'all') {
+              state.metroFilterMode = 'custom';
+              state.customMetroLines = new Set([lid]);
+            } else if (state.metroFilterMode === 'auto') {
+              state.customMetroLines = new Set(metroInfo.lines);
+              state.metroFilterMode = 'custom';
+              if (state.customMetroLines.has(lid)) state.customMetroLines.delete(lid);
+              else state.customMetroLines.add(lid);
+            } else {
+              if (state.customMetroLines.has(lid)) state.customMetroLines.delete(lid);
+              else state.customMetroLines.add(lid);
+            }
+            if (state.metroFilterMode === 'custom' && state.customMetroLines.size === 0) {
+              state.metroFilterMode = 'auto';
+            }
+            syncTopUI(); updateFilterBanner(); renderTodayTab(); renderMetroTab(); draw();
+          };
+          metroRow.appendChild(pill);
+        });
+      }
+      if (state.metroFilterMode !== 'all') {
+        const allM = document.createElement('button');
+        allM.className = 'link-btn';
+        allM.textContent = '전체 노선';
+        allM.onclick = () => {
+          state.layers.metro = true;
+          state.metroFilterMode = 'all';
+          state.customMetroLines.clear();
+          syncTopUI(); updateFilterBanner(); renderTodayTab(); renderMetroTab(); draw();
+        };
+        metroRow.appendChild(allM);
+      }
+      if (state.metroFilterMode !== 'auto') {
+        const autoM = document.createElement('button');
+        autoM.className = 'link-btn active-link';
+        autoM.textContent = '자동만';
+        autoM.onclick = () => {
+          state.layers.metro = true;
+          state.metroFilterMode = 'auto';
+          state.customMetroLines.clear();
+          syncTopUI(); updateFilterBanner(); renderTodayTab(); renderMetroTab(); draw();
+        };
+        metroRow.appendChild(autoM);
+      }
+      hero.appendChild(metroRow);
       box.appendChild(hero);
 
       if (!rt.pts.length) {
@@ -3494,6 +3783,18 @@
         row.appendChild(cp);
 
         list.appendChild(row);
+        if (idx < rt.pts.length - 1 && metroInfo.legs[idx]) {
+          const leg = metroInfo.legs[idx];
+          const legChip = document.createElement('div');
+          legChip.className = 'today-leg-chip';
+          if (leg.walk) {
+            legChip.textContent = `🚶 도보 약 ${leg.directKm.toFixed(1)}km`;
+          } else {
+            const lNames = leg.lines.map(id => METRO_LINES.find(l => l.id === id)?.name.replace(' ★','') || id).join(' → ');
+            legChip.textContent = `🚇 ${lNames} (직선 ${leg.directKm.toFixed(1)}km)`;
+          }
+          list.appendChild(legChip);
+        }
       });
       box.appendChild(list);
     }
@@ -3813,13 +4114,15 @@
           if (state.todayMode) {
             state.todayDayId = rt.id;
             state.activeRoutes = new Set([rt.id]);
+            state.metroFilterMode = 'auto';
+            state.customMetroLines.clear();
             fitRouteBounds(rt);
             syncTopUI(); updateFilterBanner(); renderTodayTab(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw();
             return;
           }
           if (state.activeRoutes.has(rt.id)) state.activeRoutes.delete(rt.id);
           else state.activeRoutes.add(rt.id);
-          syncTopUI(); renderMetroTab(); draw();
+          syncTopUI(); updateFilterBanner(); renderMetroTab(); draw();
         };
         ctrls.appendChild(visBtn);
 
@@ -3990,16 +4293,21 @@
       mSec.className = 'section-stack section-divider';
       mSec.innerHTML = `
         <div class="sec-hdr">
-          <span>상하이 지하철 노선도 (클릭 시 강조)</span>
-          ${state.activeMetroLine ? '<button id="clearLineBtn" class="link-btn">전체 노선</button>' : ''}
+          <span>상하이 지하철 노선도</span>
+          <div class="hdr-links">
+            <button id="metroAutoBtn" class="link-btn ${state.metroFilterMode === 'auto' ? 'active-link' : 'muted'}">타는 노선만</button>
+            <button id="metroAllBtn" class="link-btn ${state.metroFilterMode === 'all' ? 'active-link' : 'muted'}">전체 노선</button>
+          </div>
         </div>
       `;
+      const visLines = getVisibleMetroLines();
       const grid = document.createElement('div');
       grid.className = 'metro-grid';
       METRO_LINES.forEach(line => {
-        const isHL = state.activeMetroLine === line.id;
+        const isHL = !!(visLines && visLines.has(line.id));
+        const isOff = !!(visLines && !visLines.has(line.id));
         const b = document.createElement('button');
-        b.className = `metro-card ${isHL ? 'active' : ''}`;
+        b.className = `metro-card ${isHL ? 'active' : ''}${isOff ? ' metro-card-off' : ''}`;
         b.innerHTML = `
           <div class="metro-top">
             <span class="metro-swatch" style="background:${line.color}"></span>
@@ -4009,11 +4317,25 @@
         `;
         b.onclick = () => {
           state.layers.metro = true;
-          state.activeMetroLine = isHL ? null : line.id;
-          if (line.id === '17') applyPreset('west');
-          else if (line.id === '11' || line.id === '2' || line.id === 'Maglev') applyPreset('all');
-          else if (line.id === '14') applyPreset('core');
-          syncTopUI(); updateFilterBanner(); renderMetroTab(); draw();
+          if (state.metroFilterMode === 'all') {
+            state.metroFilterMode = 'custom';
+            state.customMetroLines = new Set([line.id]);
+            if (line.id === '17') applyPreset('west');
+            else if (line.id === '11' || line.id === '2' || line.id === 'Maglev') applyPreset('all');
+            else if (line.id === '14') applyPreset('core');
+          } else if (state.metroFilterMode === 'auto') {
+            state.customMetroLines = getInferredMetroLines();
+            state.metroFilterMode = 'custom';
+            if (state.customMetroLines.has(line.id)) state.customMetroLines.delete(line.id);
+            else state.customMetroLines.add(line.id);
+          } else {
+            if (state.customMetroLines.has(line.id)) state.customMetroLines.delete(line.id);
+            else state.customMetroLines.add(line.id);
+          }
+          if (state.metroFilterMode === 'custom' && state.customMetroLines.size === 0) {
+            state.metroFilterMode = state.todayMode ? 'auto' : 'all';
+          }
+          syncTopUI(); updateFilterBanner(); renderTodayTab(); renderMetroTab(); draw();
         };
         grid.appendChild(b);
       });
@@ -4023,10 +4345,12 @@
       setTimeout(() => {
         const onBtn = document.getElementById('routesAllOn');
         const offBtn = document.getElementById('routesAllOff');
-        const clBtn = document.getElementById('clearLineBtn');
+        const mAutoBtn = document.getElementById('metroAutoBtn');
+        const mAllBtn = document.getElementById('metroAllBtn');
         if (onBtn) onBtn.onclick = () => { state.todayMode = false; state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); updateFilterBanner(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw(); };
         if (offBtn) offBtn.onclick = () => { state.todayMode = false; state.activeRoutes.clear(); syncTopUI(); updateFilterBanner(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw(); };
-        if (clBtn) clBtn.onclick = () => { state.activeMetroLine = null; updateFilterBanner(); renderMetroTab(); draw(); };
+        if (mAutoBtn) mAutoBtn.onclick = () => { state.layers.metro = true; state.metroFilterMode = 'auto'; state.customMetroLines.clear(); syncTopUI(); updateFilterBanner(); renderTodayTab(); renderMetroTab(); draw(); };
+        if (mAllBtn) mAllBtn.onclick = () => { state.layers.metro = true; state.metroFilterMode = 'all'; state.customMetroLines.clear(); syncTopUI(); updateFilterBanner(); renderTodayTab(); renderMetroTab(); draw(); };
       }, 0);
     }
 
