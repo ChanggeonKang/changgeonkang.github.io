@@ -137,7 +137,11 @@
       border-radius: 9px;
       background: var(--background);
       border: 1px solid var(--border);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .mode-switch::-webkit-scrollbar { display: none; }
     .mode-btn {
       font-size: 12px;
       font-weight: 700;
@@ -966,6 +970,185 @@
       align-items: center;
       gap: 5px;
     }
+    .tabs-grid.has-today {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+    .day-bar-label.today-on {
+      color: var(--primary);
+    }
+    .day-exit {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+      background: var(--secondary);
+      color: var(--primary);
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .day-exit:hover { opacity: 0.85; }
+    .today-hero {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .today-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .today-hero-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      min-width: 0;
+    }
+    .today-slot-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+    .today-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .today-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .today-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .today-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .today-step {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      padding: 7px 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .today-step:hover {
+      border-color: var(--primary);
+      background: var(--secondary);
+    }
+    .today-step-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: left;
+    }
+    .today-step-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .today-step-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .today-step-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .today-bt-warn {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: 700;
+      color: #EA580C;
+      background: rgba(234, 88, 12, 0.14);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .today-copy-btn {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+    .today-copy-btn:hover { border-color: var(--primary); }
+    .today-filter-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: var(--secondary);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .today-filter-note button {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--link);
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+    .today-empty {
+      text-align: center;
+      padding: 20px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted-foreground);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
   
   </style>
 </head>
@@ -982,6 +1165,7 @@
             <button data-mode="all" class="mode-btn">전체</button>
             <button data-mode="attractions" class="mode-btn">관광지만</button>
             <button data-mode="food" class="mode-btn">음식점만</button>
+            <button data-mode="today" class="mode-btn">오늘의 동선</button>
           </div>
           <button id="themeToggleBtn" class="icon-btn" aria-label="테마 전환">🌙</button>
         </div>
@@ -998,7 +1182,7 @@
       </div>
 
       <div class="day-bar">
-        <span class="day-bar-label">일정 동선:</span>
+        <span id="dayBarLabel" class="day-bar-label">일정 동선:</span>
         <button data-day-toggle="d1" data-day-color="#EF4444" class="day-chip"><span class="day-dot" style="background:#EF4444"></span>D1(토)</button>
         <button data-day-toggle="d2" data-day-color="#F59E0B" class="day-chip"><span class="day-dot" style="background:#F59E0B"></span>D2(일)</button>
         <button data-day-toggle="d3" data-day-color="#8B5CF6" class="day-chip"><span class="day-dot" style="background:#8B5CF6"></span>D3(월)</button>
@@ -1006,6 +1190,7 @@
         <button data-day-toggle="d5" data-day-color="#10B981" class="day-chip"><span class="day-dot" style="background:#10B981"></span>D5(수)</button>
         <button id="dayAllBtn" class="day-util">전체</button>
         <button id="dayNoneBtn" class="day-util">끄기</button>
+        <button id="dayExitTodayBtn" class="day-exit hidden">✕ 전체 지도로</button>
       </div>
     </header>
 
@@ -1068,7 +1253,8 @@
           <button id="mobileDrawerClose" class="mob-close-btn">닫기</button>
         </div>
 
-        <div class="tabs">
+        <div id="tabBar" class="tabs tabs-grid">
+          <button data-tab="today" id="tabBtnToday" class="tab-btn hidden">오늘 순서</button>
           <button data-tab="food" class="tab-btn">음식점 (전지점)</button>
           <button data-tab="attractions" class="tab-btn">관광지 (25)</button>
           <button data-tab="metro" class="tab-btn">동선편집·지하철</button>
@@ -1079,6 +1265,7 @@
           <button id="searchClear" class="search-clear hidden">✕</button>
         </div>
 
+        <div id="tabToday" class="tab-body hidden"></div>
         <div id="tabFood" class="tab-body"></div>
         <div id="tabAttractions" class="tab-body hidden"></div>
         <div id="tabMetro" class="tab-body hidden"></div>
@@ -1608,6 +1795,8 @@
       insAddDayId: 'd1',
       selectedItem: null,          // { type:'attr'|'branch'|'station', ... }
       hoveredItem: null,
+      todayMode: false,
+      todayDayId: 'd1',
       showRouteNums: true,
       userLocation: null
     };
@@ -1629,8 +1818,39 @@
     });
 
     // Update header count dynamically
-    document.getElementById('headerCount').textContent =
-      `관광지 ${ATTRACTIONS.length}곳 · 음식점 ${FOOD_BRANDS.length}개 브랜드(${ALL_BRANCHES.length}지점)`;
+    const DAY_SHORT = { d1:'D1(토)', d2:'D2(일)', d3:'D3(월)', d4:'D4(화·디즈니)', d5:'D5(수)' };
+
+    function detectTripDayId() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const map = { '2027-01-09':'d1', '2027-01-10':'d2', '2027-01-11':'d3', '2027-01-12':'d4', '2027-01-13':'d5' };
+      return map[`${y}-${m}-${d}`] || null;
+    }
+
+    function getTodayRoute() {
+      return state.routes.find(r => r.id === state.todayDayId) || state.routes[0];
+    }
+
+    function getTodayStopSet() {
+      return new Set(getTodayRoute().pts);
+    }
+
+    function updateHeaderCount() {
+      const el = document.getElementById('headerCount');
+      if (!el) return;
+      if (state.todayMode) {
+        const uniq = getTodayStopSet();
+        let attrCnt = 0, foodCnt = 0;
+        uniq.forEach(ref => { if (ref.startsWith('f:')) foodCnt++; else attrCnt++; });
+        el.textContent = `오늘의 동선 · ${DAY_SHORT[state.todayDayId] || state.todayDayId} · 관광지 ${attrCnt} · 음식점 ${foodCnt}`;
+      } else {
+        el.textContent = `관광지 ${ATTRACTIONS.length}곳 · 음식점 ${FOOD_BRANDS.length}개 브랜드(${ALL_BRANCHES.length}지점)`;
+      }
+    }
+
+    updateHeaderCount();
 
     // =========================================================================
     // 3. PROJECTION & THEME COLORS
@@ -1701,6 +1921,7 @@
 
     function isAttrVisible(a) {
       if (!state.layers[a.group]) return false;
+      if (state.todayMode && !state.mapPickMode && !getTodayStopSet().has(a.id)) return false;
       if (state.isolateBrand && a.group !== 'base') return false;
       if (state.search.trim()) {
         return matchesSearchText(`${a.name} ${a.zh} ${a.note} ${a.day} ${a.metro}`);
@@ -1711,6 +1932,7 @@
     function isBranchVisible(item) {
       const g = item.brand.group;
       if (!state.layers[g]) return false;
+      if (state.todayMode && !state.mapPickMode && !getTodayStopSet().has(item.key)) return false;
       if (state.isolateBrand && state.selectedBrandId && item.brand.id !== state.selectedBrandId) return false;
       if (state.search.trim()) {
         const b = item.brand, br = item.branch;
@@ -2103,6 +2325,7 @@
         orderedRoutes.forEach(route => {
           if (!state.activeRoutes.has(route.id) || route.pts.length === 0) return;
           const isEditing = editId === route.id;
+          const isTodayRt = state.todayMode && route.id === state.todayDayId;
           const dim = editId && !isEditing;
           const screenPts = route.pts.map(ref => {
             const [la, lo, lbl] = resolvePoint(ref);
@@ -2111,8 +2334,8 @@
           });
           ctx.save();
           ctx.strokeStyle = route.color;
-          ctx.lineWidth = isEditing ? 3.8 : 2.6;
-          ctx.globalAlpha = dim ? 0.22 : (isEditing ? 0.96 : 0.85);
+          ctx.lineWidth = isEditing ? 3.8 : (isTodayRt ? 3.4 : 2.6);
+          ctx.globalAlpha = dim ? 0.22 : (isEditing ? 0.96 : (isTodayRt ? 0.94 : 0.85));
           ctx.setLineDash([8, 5]);
           if (screenPts.length >= 2) {
             ctx.beginPath();
@@ -2134,7 +2357,7 @@
               ctx.rotate(ang);
               ctx.fillStyle = route.color;
               ctx.beginPath();
-              ctx.moveTo(isEditing ? 7 : 6, 0); ctx.lineTo(-4, -4.5); ctx.lineTo(-4, 4.5);
+              ctx.moveTo(isEditing || isTodayRt ? 7 : 6, 0); ctx.lineTo(-4, -4.5); ctx.lineTo(-4, 4.5);
               ctx.closePath();
               ctx.fill();
               ctx.restore();
@@ -2142,7 +2365,7 @@
           }
 
           // Defer numbered circular badges so they render cleanly above icon badges
-          if (isEditing) {
+          if (isEditing || isTodayRt) {
             const grouped = new Map();
             screenPts.forEach(([x, y, , ref], idx) => {
               if (!grouped.has(ref)) grouped.set(ref, { x, y, nums: [], ref });
@@ -2221,7 +2444,11 @@
         renderedHits.push({ x, y, r: Math.max(11, r + 4), item, z: isBrandHL ? 8 : (isRec ? 5 : 3) });
 
         // Label rules for food
-        if (isBrandHL || isSel || isHov || state.zoom >= 15.3) {
+        if (state.todayMode && !state.mapPickMode) {
+          const branchShort = item.branch.name.split('(')[0].trim().split(' ').slice(0, 2).join(' ');
+          const lbl = state.zoom >= 13.5 ? `${item.brand.name}·${branchShort}` : item.brand.name;
+          queueLabel(x, y, lbl, isBrandHL ? color : pal.fg, -r - 10, isSel ? 99 : 85, true);
+        } else if (isBrandHL || isSel || isHov || state.zoom >= 15.3) {
           const branchShort = item.branch.name.split('(')[0].trim().split(' ').slice(0, 2).join(' ');
           const lbl = (isBrandHL || state.zoom >= 15.3) ? `${item.brand.name}·${branchShort}` : item.brand.name;
           queueLabel(x, y, lbl, isBrandHL ? color : pal.fg, -r - 10, isSel ? 99 : (isBrandHL ? 88 : 52), isBrandHL || isRec);
@@ -2260,9 +2487,9 @@
         renderedHits.push({ x, y, r: Math.max(13, r + 5), item: { type:'attr', ...a }, z: 10 });
 
         const shortName = a.name.replace(' (숙소)', '').replace(' (수향마을)', '').replace(' (정안사)', '').replace(' (1000 Trees)', '').replace(' (PVG)', '');
-        const prio = isSel || isHov ? 120 : (a.priority >= 95 ? 95 : a.priority);
-        if (isSel || isHov || state.zoom >= 11.4 || a.priority >= 88) {
-          queueLabel(x, y, a.id === 'hotel' ? '숙소(디이튼)' : shortName, a.id === 'hotel' ? '#D97706' : (pal.fg), -r - 11, prio, a.priority >= 85 || isSel);
+        const prio = isSel || isHov ? 120 : ((state.todayMode && !state.mapPickMode) ? 92 : (a.priority >= 95 ? 95 : a.priority));
+        if ((state.todayMode && !state.mapPickMode) || isSel || isHov || state.zoom >= 11.4 || a.priority >= 88) {
+          queueLabel(x, y, a.id === 'hotel' ? '숙소(디이튼)' : shortName, a.id === 'hotel' ? '#D97706' : (pal.fg), -r - 11, prio, (state.todayMode && !state.mapPickMode) || a.priority >= 85 || isSel);
         }
       });
 
@@ -2624,11 +2851,15 @@
         actions.appendChild(makeBtn(`📋 "${copyKw}" 복사`, 'btn-primary', () => copyText(copyKw)));
         if (b.branches.length > 1) {
           actions.appendChild(makeBtn(`📍 전지점 ${b.branches.length}곳 하이라이트`, 'btn-secondary', () => {
+            state.todayMode = false;
             state.selectedBrandId = b.id;
             state.isolateBrand = false;
             fitBrandBounds(b);
+            syncTopUI();
             updateFilterBanner();
             renderFoodTab();
+            renderAttractionsTab();
+            renderMetroTab();
             ensurePulseLoop();
             draw();
           }));
@@ -2672,6 +2903,69 @@
       state.zoom = Math.max(10.0, Math.min(15.8, Math.min(zLa, zLo)));
     }
 
+    function fitRouteBounds(route) {
+      if (!route || !route.pts.length) {
+        applyPreset('core');
+        return;
+      }
+      const coords = route.pts.map(ref => resolvePoint(ref));
+      const lats = coords.map(c => c[0]), lons = coords.map(c => c[1]);
+      const minLa = Math.min(...lats), maxLa = Math.max(...lats);
+      const minLo = Math.min(...lons), maxLo = Math.max(...lons);
+      state.centerLat = (minLa + maxLa) / 2;
+      state.centerLon = (minLo + maxLo) / 2;
+      const spanLa = Math.max(0.015, (maxLa - minLa) * 1.55);
+      const spanLo = Math.max(0.015, (maxLo - minLo) * COS_LAT * 1.55);
+      const zLa = 10 + Math.log2(ch / (850 * spanLa));
+      const zLo = 10 + Math.log2(cw / (850 * spanLo));
+      state.zoom = Math.max(9.6, Math.min(15.2, Math.min(zLa, zLo)));
+    }
+
+    function enterTodayMode(dayId) {
+      const chosenId = dayId
+        || (state.activeRoutes.size === 1 ? [...state.activeRoutes][0] : null)
+        || detectTripDayId()
+        || state.todayDayId
+        || 'd1';
+      state.todayMode = true;
+      state.todayDayId = chosenId;
+      state.activeRoutes = new Set([chosenId]);
+      Object.assign(state.layers, { base:true, city:true, suburb:true, main:true, delivery:true, snack:true });
+      state.selectedBrandId = null;
+      state.isolateBrand = false;
+      state.mapPickMode = false;
+      switchTab('today');
+      fitRouteBounds(getTodayRoute());
+      syncTopUI();
+      updateFilterBanner();
+      renderTodayTab();
+      renderFoodTab();
+      renderAttractionsTab();
+      renderMetroTab();
+      ensurePulseLoop();
+      draw();
+    }
+
+    function exitTodayMode(targetMode) {
+      state.todayMode = false;
+      if (state.activeTab === 'today') switchTab('food');
+      if (targetMode === 'all') {
+        Object.assign(state.layers, { base:true, city:true, suburb:true, main:true, delivery:true, snack:true });
+      } else if (targetMode === 'attractions') {
+        Object.assign(state.layers, { base:true, city:true, suburb:true, main:false, delivery:false, snack:false });
+        state.selectedBrandId = null; state.isolateBrand = false;
+      } else if (targetMode === 'food') {
+        Object.assign(state.layers, { base:true, city:false, suburb:false, main:true, delivery:true, snack:true });
+      }
+      syncTopUI();
+      updateFilterBanner();
+      renderFoodTab();
+      renderAttractionsTab();
+      renderMetroTab();
+      ensurePulseLoop();
+      draw();
+    }
+
     function buildInspectorAddRow(ref) {
       const row = document.createElement('div');
       row.className = 'ins-add-row';
@@ -2706,6 +3000,10 @@
       state.dirty = true;
       showToast(`${rt.name.split(' ')[0]} ${rt.name.split(' ')[1]}에 추가: ${shortStopName(ref)}`);
       syncTopUI();
+      updateFilterBanner();
+      renderTodayTab();
+      renderFoodTab();
+      renderAttractionsTab();
       renderMetroTab();
       draw();
     }
@@ -2718,6 +3016,8 @@
       const [item] = rt.pts.splice(idx, 1);
       rt.pts.splice(to, 0, item);
       state.dirty = true;
+      updateFilterBanner();
+      renderTodayTab();
       renderMetroTab();
       draw();
     }
@@ -2727,6 +3027,11 @@
       if (!rt) return;
       rt.pts.splice(idx, 1);
       state.dirty = true;
+      updateHeaderCount();
+      updateFilterBanner();
+      renderTodayTab();
+      renderFoodTab();
+      renderAttractionsTab();
       renderMetroTab();
       draw();
     }
@@ -2777,6 +3082,11 @@
         const num = slotKey.replace('slot', '');
         showToast(`슬롯 ${num}${saved.label ? ` (${saved.label})` : ''} 불러옴`);
       }
+      updateHeaderCount();
+      updateFilterBanner();
+      renderTodayTab();
+      renderFoodTab();
+      renderAttractionsTab();
       renderMetroTab();
       draw();
     }
@@ -2789,6 +3099,11 @@
       state.activeSlot = 'default';
       state.dirty = false;
       showToast(`슬롯 ${slotKey.replace('slot', '')}을 비우고 기본값으로 돌아갔습니다`);
+      updateHeaderCount();
+      updateFilterBanner();
+      renderTodayTab();
+      renderFoodTab();
+      renderAttractionsTab();
       renderMetroTab();
       draw();
     }
@@ -2837,12 +3152,21 @@
         const ml = METRO_LINES.find(l => l.id === state.activeMetroLine);
         text.textContent = `${ml.name} 강조 중`;
         banner.classList.remove('hidden');
+      } else if (state.todayMode) {
+        const rt = getTodayRoute();
+        const km = calcRouteKm(rt.pts).toFixed(1);
+        text.textContent = `오늘의 동선: ${rt.name} (${rt.pts.length}곳 · 약 ${km}km)`;
+        banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
       }
     }
 
     document.getElementById('clearFilterBtn').onclick = () => {
+      if (!state.mapPickMode && !state.selectedBrandId && !state.activeMetroLine && state.todayMode) {
+        exitTodayMode();
+        return;
+      }
       state.mapPickMode = false;
       state.selectedBrandId = null;
       state.isolateBrand = false;
@@ -2871,7 +3195,7 @@
       });
       const attrOn = state.layers.city || state.layers.suburb;
       const foodOn = state.layers.main || state.layers.delivery || state.layers.snack;
-      const activeMode = (attrOn && foodOn) ? 'all' : (attrOn ? 'attractions' : 'food');
+      const activeMode = state.todayMode ? 'today' : ((attrOn && foodOn) ? 'all' : (attrOn ? 'attractions' : 'food'));
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const isA = btn.dataset.mode === activeMode;
         btn.className = `mode-btn ${isA ? 'active' : ''}`;
@@ -2879,7 +3203,7 @@
       document.querySelectorAll('.day-chip').forEach(btn => {
         const id = btn.dataset.dayToggle;
         const col = btn.dataset.dayColor;
-        const on = state.activeRoutes.has(id);
+        const on = state.todayMode ? (state.todayDayId === id) : state.activeRoutes.has(id);
         btn.classList.toggle('off', !on);
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         if (on) {
@@ -2890,11 +3214,43 @@
           btn.style.background = '';
         }
       });
+      const dayLbl = document.getElementById('dayBarLabel');
+      if (dayLbl) {
+        dayLbl.textContent = state.todayMode ? '오늘의 동선:' : '일정 동선:';
+        dayLbl.classList.toggle('today-on', state.todayMode);
+      }
+      const dAll = document.getElementById('dayAllBtn');
+      const dNone = document.getElementById('dayNoneBtn');
+      const dExit = document.getElementById('dayExitTodayBtn');
+      if (dAll) dAll.classList.toggle('hidden', state.todayMode);
+      if (dNone) dNone.classList.toggle('hidden', state.todayMode);
+      if (dExit) dExit.classList.toggle('hidden', !state.todayMode);
+      const tb = document.getElementById('tabBar');
+      const tBtnToday = document.getElementById('tabBtnToday');
+      if (tb) tb.classList.toggle('has-today', state.todayMode);
+      if (tBtnToday) tBtnToday.classList.toggle('hidden', !state.todayMode);
+      const mTog = document.getElementById('mobileDrawerToggle');
+      if (mTog) mTog.textContent = state.todayMode ? '오늘 순서 보기' : '목록 열기';
+      updateHeaderCount();
     }
 
     document.querySelectorAll('.day-chip').forEach(btn => {
       btn.onclick = () => {
         const id = btn.dataset.dayToggle;
+        if (state.todayMode) {
+          state.todayDayId = id;
+          state.activeRoutes = new Set([id]);
+          state.mapPickMode = false;
+          fitRouteBounds(getTodayRoute());
+          syncTopUI();
+          updateFilterBanner();
+          renderTodayTab();
+          renderFoodTab();
+          renderAttractionsTab();
+          renderMetroTab();
+          draw();
+          return;
+        }
         if (state.activeRoutes.has(id)) state.activeRoutes.delete(id);
         else state.activeRoutes.add(id);
         syncTopUI();
@@ -2904,21 +3260,19 @@
     });
     const dayAllBtn = document.getElementById('dayAllBtn');
     const dayNoneBtn = document.getElementById('dayNoneBtn');
+    const dayExitTodayBtn = document.getElementById('dayExitTodayBtn');
     if (dayAllBtn) dayAllBtn.onclick = () => { state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
     if (dayNoneBtn) dayNoneBtn.onclick = () => { state.activeRoutes.clear(); syncTopUI(); renderMetroTab(); draw(); };
+    if (dayExitTodayBtn) dayExitTodayBtn.onclick = () => exitTodayMode();
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.onclick = () => {
         const m = btn.dataset.mode;
-        if (m === 'all') {
-          Object.assign(state.layers, { base:true, city:true, suburb:true, main:true, delivery:true, snack:true });
-        } else if (m === 'attractions') {
-          Object.assign(state.layers, { base:true, city:true, suburb:true, main:false, delivery:false, snack:false });
-          state.selectedBrandId = null; state.isolateBrand = false;
+        if (m === 'today') {
+          enterTodayMode();
         } else {
-          Object.assign(state.layers, { base:true, city:false, suburb:false, main:true, delivery:true, snack:true });
+          exitTodayMode(m);
         }
-        updateFilterBanner(); syncTopUI(); ensurePulseLoop(); draw();
       };
     });
 
@@ -2936,6 +3290,7 @@
         const on = b.dataset.tab === t;
         b.className = `tab-btn ${on ? 'active' : ''}`;
       });
+      document.getElementById('tabToday').classList.toggle('hidden', t !== 'today');
       document.getElementById('tabFood').classList.toggle('hidden', t !== 'food');
       document.getElementById('tabAttractions').classList.toggle('hidden', t !== 'attractions');
       document.getElementById('tabMetro').classList.toggle('hidden', t !== 'metro');
@@ -2972,6 +3327,7 @@
     // =========================================================================
     function iconSvg(type, color) {
       if (type === 'home') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M10 4.6L4.6 9.4H6.3V15H9V11.8H11V15H13.7V9.4H15.4L10 4.6Z" fill="#FFFFFF"/></svg>`;
+      if (type === 'plane') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M10 3.7C10.7 3.7 11.1 4.4 11.1 5.3V8.6L16.2 11.6V13.1L11.1 11.5V14.3L12.7 15.4V16.4L10 15.7L7.3 16.4V15.4L8.9 14.3V11.5L3.8 13.1V11.6L8.9 8.6V5.3C8.9 4.4 9.3 3.7 10 3.7Z" fill="#FFFFFF"/></svg>`;
       if (type === 'camera') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M7.6 5.8L6.7 7.1H5.1C4.4 7.1 3.8 7.7 3.8 8.4V13.4C3.8 14.1 4.4 14.7 5.1 14.7H14.9C15.6 14.7 16.2 14.1 16.2 13.4V8.4C16.2 7.7 15.6 7.1 14.9 7.1H13.3L12.4 5.8H7.6ZM10 8.5A2.4 2.4 0 1 1 10 13.3A2.4 2.4 0 1 1 10 8.5Z" fill="#FFFFFF"/><circle cx="10" cy="10.9" r="1.2" fill="${color}"/></svg>`;
       if (type === 'castle') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M10 3.5L11.6 6.8V10.1H13.2V8.2L14.3 6.2L15.4 8.2V15.3H11.2V13.1C11.2 12.2 8.8 12.2 8.8 13.1V15.3H4.6V8.2L5.7 6.2L6.8 8.2V10.1H8.4V6.8L10 3.5Z" fill="#FFFFFF"/></svg>`;
       if (type === 'bridge') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M4.4 7.8C6 6.4 14 6.4 15.6 7.8V9.2C13.7 8 6.3 8 4.4 9.2V7.8ZM5 10.6H15V13.4H12.7C12.4 11.9 11.3 11 10 11C8.7 11 7.6 11.9 7.3 13.4H5V10.6Z" fill="#FFFFFF"/><path d="M4.2 15.1Q6 14.1 7.8 15.1T11.4 15.1T15.8 15.1" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></svg>`;
@@ -2982,9 +3338,173 @@
       return '';
     }
 
+    function makeTodayFilterNote(kindLabel) {
+      const note = document.createElement('div');
+      note.className = 'today-filter-note';
+      const rt = getTodayRoute();
+      const span = document.createElement('span');
+      span.textContent = `${DAY_SHORT[rt.id] || rt.name} 동선에 포함된 ${kindLabel}만 표시 중`;
+      const btn = document.createElement('button');
+      btn.textContent = '전체 보기';
+      btn.onclick = () => exitTodayMode();
+      note.appendChild(span);
+      note.appendChild(btn);
+      return note;
+    }
+
+    function renderTodayTab() {
+      const box = document.getElementById('tabToday');
+      if (!box) return;
+      box.innerHTML = '';
+      const rt = getTodayRoute();
+      const km = calcRouteKm(rt.pts).toFixed(1);
+      const uniq = new Set(rt.pts);
+      let attrCnt = 0, foodCnt = 0;
+      uniq.forEach(ref => { if (ref.startsWith('f:')) foodCnt++; else attrCnt++; });
+      const slotLabel = state.activeSlot === 'default'
+        ? '기본값'
+        : `슬롯 ${state.activeSlot.replace('slot', '')}${state.slots[state.activeSlot]?.label ? ' · ' + state.slots[state.activeSlot].label : ''}`;
+
+      const hero = document.createElement('div');
+      hero.className = 'today-hero';
+      const hTop = document.createElement('div');
+      hTop.className = 'today-hero-top';
+      hTop.innerHTML = `<div class="today-hero-title"><span class="day-dot" style="background:${rt.color};width:10px;height:10px"></span><span class="truncate">${esc(rt.name)}</span></div><span class="today-slot-badge">${esc(slotLabel)}</span>`;
+      hero.appendChild(hTop);
+
+      const meta = document.createElement('div');
+      meta.className = 'today-meta-row';
+      meta.innerHTML = `<span class="today-meta-pill">관광지·숙소 ${attrCnt}곳</span><span class="today-meta-pill">음식점 ${foodCnt}곳</span><span class="today-meta-pill">약 ${km}km</span>`;
+      hero.appendChild(meta);
+
+      const acts = document.createElement('div');
+      acts.className = 'today-actions';
+      const fitBtn = document.createElement('button');
+      fitBtn.className = 'ce-btn primary';
+      fitBtn.textContent = '🗺️ 동선 맞춤';
+      fitBtn.onclick = () => { fitRouteBounds(rt); draw(); };
+      const editBtn = document.createElement('button');
+      editBtn.className = 'ce-btn secondary';
+      editBtn.textContent = '✏️ 편집';
+      editBtn.onclick = () => {
+        state.editingDayId = rt.id;
+        state.activeRoutes = new Set([rt.id]);
+        switchTab('metro');
+        renderMetroTab();
+        updateFilterBanner();
+        draw();
+      };
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'ce-btn';
+      copyBtn.textContent = '📋 복사';
+      copyBtn.onclick = () => {
+        const listText = rt.pts.length
+          ? rt.pts.map((r, i) => `${i + 1}. ${shortStopName(r)}`).join('\n')
+          : '(비어 있음)';
+        copyText(`[상하이 오늘의 동선 · ${rt.name} · 약 ${km}km]\n${listText}`);
+      };
+      const exitBtn = document.createElement('button');
+      exitBtn.className = 'ce-btn';
+      exitBtn.textContent = '전체 지도로';
+      exitBtn.onclick = () => exitTodayMode();
+      acts.appendChild(fitBtn);
+      acts.appendChild(editBtn);
+      acts.appendChild(copyBtn);
+      acts.appendChild(exitBtn);
+      hero.appendChild(acts);
+      box.appendChild(hero);
+
+      if (!rt.pts.length) {
+        const empty = document.createElement('div');
+        empty.className = 'today-empty';
+        empty.innerHTML = '<div>이 날짜에 등록된 코스가 없습니다.</div>';
+        const addBtn = document.createElement('button');
+        addBtn.className = 'ce-btn primary';
+        addBtn.textContent = '✏️ 장소 추가하기';
+        addBtn.onclick = () => {
+          state.editingDayId = rt.id;
+          switchTab('metro');
+          renderMetroTab();
+          updateFilterBanner();
+          draw();
+        };
+        empty.appendChild(addBtn);
+        box.appendChild(empty);
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'today-timeline';
+      rt.pts.forEach((ref, idx) => {
+        const row = document.createElement('div');
+        row.className = 'today-step';
+
+        const mainBtn = document.createElement('button');
+        mainBtn.className = 'today-step-main';
+
+        const num = document.createElement('span');
+        num.className = 'stop-num';
+        num.style.background = rt.color;
+        num.textContent = String(idx + 1);
+        mainBtn.appendChild(num);
+
+        let icoHtml = '', nameTxt = '', subTxt = '', copyKw = '', btWarn = '';
+        if (ref.startsWith('f:')) {
+          const [, bid, bidx] = ref.split(':');
+          const b = BRAND_BY_ID[bid];
+          const br = b.branches[Number(bidx)];
+          const st = getFoodBadgeStyle(b);
+          icoHtml = iconSvg(st.icon, st.color);
+          nameTxt = `${b.name} (${br.name})`;
+          subTxt = `${br.metro} · ${b.hours}`;
+          copyKw = b.search.split(' / ')[0];
+          if (b.bt && b.bt !== '없음') btWarn = `브레이크타임 ${b.bt}`;
+          mainBtn.onclick = () => {
+            const hit = ALL_BRANCHES.find(x => x.key === ref);
+            if (hit) selectItem(hit, true);
+          };
+        } else {
+          const a = ATTR_BY_ID[ref];
+          const st = getAttrBadgeStyle(a);
+          icoHtml = iconSvg(st.icon, st.color);
+          nameTxt = a.name;
+          subTxt = `${a.metro} · ${a.hours}`;
+          copyKw = a.zh;
+          mainBtn.onclick = () => selectItem({ type:'attr', ...a }, true);
+        }
+
+        const icoWrap = document.createElement('span');
+        icoWrap.innerHTML = icoHtml;
+        mainBtn.appendChild(icoWrap);
+
+        const body = document.createElement('div');
+        body.className = 'today-step-body';
+        body.innerHTML = `<div class="today-step-name">${esc(nameTxt)}</div><div class="today-step-sub">${esc(subTxt)}</div>${btWarn ? `<span class="today-bt-warn">${esc(btWarn)}</span>` : ''}`;
+        mainBtn.appendChild(body);
+        row.appendChild(mainBtn);
+
+        const cp = document.createElement('button');
+        cp.className = 'today-copy-btn';
+        cp.textContent = '📋';
+        cp.title = `"${copyKw}" 복사`;
+        cp.onclick = (e) => {
+          e.stopPropagation();
+          copyText(copyKw);
+        };
+        row.appendChild(cp);
+
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+    }
+
     function renderFoodTab() {
       const box = document.getElementById('tabFood');
       box.innerHTML = '';
+      const todayOnly = state.todayMode && !state.mapPickMode;
+      const todaySet = todayOnly ? getTodayStopSet() : null;
+      if (todayOnly) box.appendChild(makeTodayFilterNote('음식점'));
+
       const groups = [
         { key:'main', label:`${iconSvg('forkspoon', '#E11D48')} 메인 식당 (8개 브랜드)`, color:'#E11D48' },
         { key:'delivery', label:`${iconSvg('bowl', '#EA580C')} 조식 · 배달/야식 (8개 브랜드)`, color:'#EA580C' },
@@ -2993,11 +3513,24 @@
 
       groups.forEach(g => {
         const q = state.search.trim().toLowerCase();
-        const brands = FOOD_BRANDS.filter(b => b.group === g.key).filter(b => {
-          if (!q) return true;
-          const bMatch = `${b.name} ${b.cat} ${b.search}`.toLowerCase().includes(q);
-          return bMatch || b.branches.some(br => `${br.name} ${br.addr} ${br.metro}`.toLowerCase().includes(q));
-        });
+        const brands = FOOD_BRANDS
+          .filter(b => b.group === g.key)
+          .map(b => {
+            const branchEntries = b.branches
+              .map((br, origIdx) => ({ br, origIdx }))
+              .filter(({ br, origIdx }) => {
+                if (todayOnly && !todaySet.has(`f:${b.id}:${origIdx}`)) return false;
+                if (!q) return true;
+                return `${b.name} ${b.cat} ${b.search} ${br.name} ${br.addr} ${br.metro}`.toLowerCase().includes(q);
+              });
+            return { b, branchEntries };
+          })
+          .filter(({ b, branchEntries }) => {
+            if (todayOnly) return branchEntries.length > 0;
+            if (!q) return true;
+            const bMatch = `${b.name} ${b.cat} ${b.search}`.toLowerCase().includes(q);
+            return bMatch || branchEntries.length > 0;
+          });
         if (!brands.length) return;
 
         const sec = document.createElement('div');
@@ -3005,11 +3538,13 @@
         const hdr = document.createElement('div');
         hdr.className = 'sec-hdr';
         hdr.style.color = g.color;
-        hdr.innerHTML = `<span class="sec-title-ico">${g.label}</span><span class="sec-count">${brands.reduce((s,b)=>s+b.branches.length,0)}지점</span>`;
+        const shownBrCount = brands.reduce((s, x) => s + (todayOnly ? x.branchEntries.length : x.b.branches.length), 0);
+        hdr.innerHTML = `<span class="sec-title-ico">${g.label}</span><span class="sec-count">${shownBrCount}지점</span>`;
         sec.appendChild(hdr);
 
-        brands.forEach(b => {
+        brands.forEach(({ b, branchEntries }) => {
           const isSel = state.selectedBrandId === b.id;
+          const displayEntries = (todayOnly || q) ? branchEntries : b.branches.map((br, origIdx) => ({ br, origIdx }));
           const card = document.createElement('div');
           card.className = `brand-card ${isSel ? 'selected' : ''}`;
 
@@ -3023,7 +3558,7 @@
               </div>
               <div class="brand-meta mono truncate">${esc(b.search)} · ${esc(b.hours.split('/')[0].trim())}</div>
             </div>
-            <span class="count-pill" style="background:${g.color}22;color:${g.color}">${b.branches.length}곳</span>
+            <span class="count-pill" style="background:${g.color}22;color:${g.color}">${todayOnly ? branchEntries.length : b.branches.length}곳</span>
           `;
           top.onclick = () => {
             if (state.selectedBrandId === b.id) {
@@ -3033,19 +3568,19 @@
               state.selectedBrandId = b.id;
               state.isolateBrand = false;
               state.layers[b.group] = true;
-              fitBrandBounds(b);
+              if (!todayOnly) fitBrandBounds(b);
             }
             updateFilterBanner(); syncTopUI(); renderFoodTab(); ensurePulseLoop(); draw();
           };
           card.appendChild(top);
 
-          // Expanded branch list when selected or searching
-          if (isSel || q) {
+          // Expanded branch list when selected, searching, or in Today Mode
+          if (isSel || q || todayOnly) {
             const tools = document.createElement('div');
             tools.className = 'brand-tools';
             const kw = b.search.split(' / ')[0];
             tools.appendChild(makeBtn(`📋 "${kw}"`, 'btn-primary', () => copyText(kw)));
-            if (isSel) {
+            if (isSel && !todayOnly) {
               tools.appendChild(makeBtn(state.isolateBrand ? '전체 브랜드 다시 보기' : '이 체인만 보기', 'btn-secondary', () => {
                 state.isolateBrand = !state.isolateBrand;
                 updateFilterBanner(); renderFoodTab(); draw();
@@ -3055,14 +3590,14 @@
 
             const blist = document.createElement('div');
             blist.className = 'branch-list';
-            b.branches.forEach((br, idx) => {
+            displayEntries.forEach(({ br, origIdx }) => {
               const row = document.createElement('button');
               row.className = 'branch-row';
               row.innerHTML = `<div class="min-w-0"><div class="branch-title truncate">${br.rec ? '★ ' : ''}${esc(br.name)}</div><div class="branch-sub truncate">${esc(br.metro)} · ${esc(br.addr)}</div></div>`;
               row.onclick = () => {
                 state.layers[b.group] = true;
                 syncTopUI();
-                const hit = ALL_BRANCHES.find(x => x.key === `f:${b.id}:${idx}`);
+                const hit = ALL_BRANCHES.find(x => x.key === `f:${b.id}:${origIdx}`);
                 selectItem(hit, true);
               };
               blist.appendChild(row);
@@ -3075,14 +3610,22 @@
         box.appendChild(sec);
       });
 
-      if (!box.children.length) {
-        box.innerHTML = `<div class="empty-msg">일치하는 음식점이 없습니다.</div>`;
+      const hasGroup = [...box.children].some(ch => !ch.classList.contains('today-filter-note'));
+      if (!hasGroup) {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.className = 'empty-msg';
+        emptyMsg.textContent = todayOnly ? '이 날짜 동선에 포함된 음식점이 없습니다.' : '일치하는 음식점이 없습니다.';
+        box.appendChild(emptyMsg);
       }
     }
 
     function renderAttractionsTab() {
       const box = document.getElementById('tabAttractions');
       box.innerHTML = '';
+      const todayOnly = state.todayMode && !state.mapPickMode;
+      const todaySet = todayOnly ? getTodayStopSet() : null;
+      if (todayOnly) box.appendChild(makeTodayFilterNote('관광지·숙소'));
+
       const groups = [
         { key:'base', label:`${iconSvg('home', '#D97706')} 숙소 · 공항`, color:'#D97706' },
         { key:'city', label:`${iconSvg('camera', '#4F46E5')} 시내 관광지`, color:'#4F46E5' },
@@ -3092,6 +3635,7 @@
 
       groups.forEach(g => {
         const list = ATTRACTIONS.filter(a => a.group === g.key).filter(a => {
+          if (todayOnly && !todaySet.has(a.id)) return false;
           if (!q) return true;
           return `${a.name} ${a.zh} ${a.note} ${a.day} ${a.metro}`.toLowerCase().includes(q);
         });
@@ -3121,8 +3665,12 @@
         box.appendChild(sec);
       });
 
-      if (!box.children.length) {
-        box.innerHTML = `<div class="empty-msg">일치하는 관광지가 없습니다.</div>`;
+      const hasGroup = [...box.children].some(ch => !ch.classList.contains('today-filter-note'));
+      if (!hasGroup) {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.className = 'empty-msg';
+        emptyMsg.textContent = todayOnly ? '이 날짜 동선에 포함된 관광지가 없습니다.' : '일치하는 관광지가 없습니다.';
+        box.appendChild(emptyMsg);
       }
     }
 
@@ -3262,6 +3810,13 @@
         visBtn.className = `ce-btn ${on ? 'secondary' : ''}`;
         visBtn.textContent = on ? '표시 ON' : 'OFF';
         visBtn.onclick = () => {
+          if (state.todayMode) {
+            state.todayDayId = rt.id;
+            state.activeRoutes = new Set([rt.id]);
+            fitRouteBounds(rt);
+            syncTopUI(); updateFilterBanner(); renderTodayTab(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw();
+            return;
+          }
           if (state.activeRoutes.has(rt.id)) state.activeRoutes.delete(rt.id);
           else state.activeRoutes.add(rt.id);
           syncTopUI(); renderMetroTab(); draw();
@@ -3409,7 +3964,7 @@
             rt.pts = [...def.pts];
             state.dirty = true;
             showToast(`${rt.name.split(' ')[0]} ${rt.name.split(' ')[1]} 기본값 복원`);
-            renderMetroTab(); draw();
+            updateHeaderCount(); updateFilterBanner(); renderTodayTab(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw();
           };
           const clrDay = document.createElement('button');
           clrDay.className = 'link-btn muted';
@@ -3417,7 +3972,7 @@
           clrDay.onclick = () => {
             rt.pts = [];
             state.dirty = true;
-            renderMetroTab(); draw();
+            updateHeaderCount(); updateFilterBanner(); renderTodayTab(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw();
           };
           foot.appendChild(rstDay);
           foot.appendChild(clrDay);
@@ -3469,8 +4024,8 @@
         const onBtn = document.getElementById('routesAllOn');
         const offBtn = document.getElementById('routesAllOff');
         const clBtn = document.getElementById('clearLineBtn');
-        if (onBtn) onBtn.onclick = () => { state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
-        if (offBtn) offBtn.onclick = () => { state.activeRoutes.clear(); syncTopUI(); renderMetroTab(); draw(); };
+        if (onBtn) onBtn.onclick = () => { state.todayMode = false; state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); updateFilterBanner(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw(); };
+        if (offBtn) offBtn.onclick = () => { state.todayMode = false; state.activeRoutes.clear(); syncTopUI(); updateFilterBanner(); renderFoodTab(); renderAttractionsTab(); renderMetroTab(); draw(); };
         if (clBtn) clBtn.onclick = () => { state.activeMetroLine = null; updateFilterBanner(); renderMetroTab(); draw(); };
       }, 0);
     }
