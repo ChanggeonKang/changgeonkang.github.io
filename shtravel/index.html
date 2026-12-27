@@ -710,8 +710,8 @@
       outline: none;
       font-family: inherit;
     }
-    .slot-input { flex: 1; min-width: 90px; }
-    .slot-select { flex: 0 0 auto; }
+    .slot-input { flex: 1 1 100%; width: 100%; min-width: 0; }
+    .slot-select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
     .quick-add-input { width: 100%; }
     .slot-input:focus, .slot-select:focus, .quick-add-input:focus { border-color: var(--primary); }
     .ce-btn {
