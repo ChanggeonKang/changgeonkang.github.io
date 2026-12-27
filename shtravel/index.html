@@ -884,6 +884,87 @@
       border-top: 1px solid var(--border);
       margin-top: 2px;
     }
+    .day-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .day-bar::-webkit-scrollbar { display: none; }
+    .day-bar-label {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      padding-right: 2px;
+      white-space: nowrap;
+    }
+    .day-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--foreground);
+      white-space: nowrap;
+      transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .day-chip.off {
+      opacity: 0.46;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      border-color: var(--border) !important;
+      background: transparent !important;
+    }
+    .day-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .day-util {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .day-util:hover {
+      border-color: var(--primary);
+      color: var(--foreground);
+    }
+    .chip-ico {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .leg-ico {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .sec-title-ico {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
   
   </style>
 </head>
@@ -906,14 +987,24 @@
       </div>
 
       <div class="chip-row">
-        <button data-layer="base" class="layer-chip"><span class="swatch-sq" style="background:#D97706"></span>숙소·공항</button>
-        <button data-layer="city" class="layer-chip"><span class="swatch-dm" style="background:#4F46E5"></span>시내 관광지</button>
-        <button data-layer="suburb" class="layer-chip"><span class="swatch-dm" style="background:#0D9488"></span>디즈니·수향마을</button>
-        <button data-layer="main" class="layer-chip"><span class="swatch-ci" style="background:#E11D48"></span>메인 식당(8)</button>
-        <button data-layer="delivery" class="layer-chip"><span class="swatch-sq" style="background:#EA580C"></span>조식·야식(8)</button>
-        <button data-layer="snack" class="layer-chip"><span class="swatch-tr"></span>간식·카페·바(10)</button>
+        <button data-layer="base" class="layer-chip"><svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#D97706"/><path d="M10 4.6L4.6 9.4H6.3V15H9V11.8H11V15H13.7V9.4H15.4L10 4.6Z" fill="#FFFFFF"/></svg>숙소·공항</button>
+        <button data-layer="city" class="layer-chip"><svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#4F46E5"/><path d="M7.6 5.8L6.7 7.1H5.1C4.4 7.1 3.8 7.7 3.8 8.4V13.4C3.8 14.1 4.4 14.7 5.1 14.7H14.9C15.6 14.7 16.2 14.1 16.2 13.4V8.4C16.2 7.7 15.6 7.1 14.9 7.1H13.3L12.4 5.8H7.6ZM10 8.5A2.4 2.4 0 1 1 10 13.3A2.4 2.4 0 1 1 10 8.5Z" fill="#FFFFFF"/><circle cx="10" cy="10.9" r="1.2" fill="#4F46E5"/></svg>시내 관광지</button>
+        <button data-layer="suburb" class="layer-chip"><svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#0D9488"/><path d="M4.4 7.8C6 6.4 14 6.4 15.6 7.8V9.2C13.7 8 6.3 8 4.4 9.2V7.8ZM5 10.6H15V13.4H12.7C12.4 11.9 11.3 11 10 11C8.7 11 7.6 11.9 7.3 13.4H5V10.6Z" fill="#FFFFFF"/><path d="M4.2 15.1Q6 14.1 7.8 15.1T11.4 15.1T15.8 15.1" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></svg>디즈니·수향마을</button>
+        <button data-layer="main" class="layer-chip"><svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#E11D48"/><path d="M6.3 4.8V8.4M7.7 4.8V8.4M9.1 4.8V8.4M6.3 8.1C6.3 9.4 7 9.9 7.7 9.9C8.4 9.9 9.1 9.4 9.1 8.1M7.7 9.9V15.3" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"/><ellipse cx="12.9" cy="7.5" rx="1.75" ry="2.6" fill="#FFFFFF"/><path d="M12.9 9.6V15.3" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></svg>메인 식당(8)</button>
+        <button data-layer="delivery" class="layer-chip"><svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#EA580C"/><path d="M4.2 9.9H15.8C15.5 13.1 13.1 15 10 15C6.9 15 4.5 13.1 4.2 9.9Z" fill="#FFFFFF"/><path d="M7.8 8.3Q7.1 7.1 7.9 5.9M10.4 8.3Q9.7 7.1 10.5 5.9M13 8.3Q12.3 7.1 13.1 5.9" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"/></svg>조식·야식(8)</button>
+        <button data-layer="snack" class="layer-chip"><svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#059669"/><path d="M11.6 4.4L10.3 8" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/><path d="M5.7 7.7H14.3V9H5.7Z" fill="#FFFFFF"/><path d="M6.5 9.2H13.5L12.6 15.1H7.4Z" fill="#FFFFFF"/></svg>간식·카페·바(10)</button>
         <button data-layer="metro" class="layer-chip"><span class="swatch-ln" style="background:#827A04"></span>지하철 노선도</button>
-        <button data-layer="routes" class="layer-chip"><span class="swatch-da"></span>일정 동선(D1~5)</button>
+      </div>
+
+      <div class="day-bar">
+        <span class="day-bar-label">일정 동선:</span>
+        <button data-day-toggle="d1" data-day-color="#EF4444" class="day-chip"><span class="day-dot" style="background:#EF4444"></span>D1(토)</button>
+        <button data-day-toggle="d2" data-day-color="#F59E0B" class="day-chip"><span class="day-dot" style="background:#F59E0B"></span>D2(일)</button>
+        <button data-day-toggle="d3" data-day-color="#8B5CF6" class="day-chip"><span class="day-dot" style="background:#8B5CF6"></span>D3(월)</button>
+        <button data-day-toggle="d4" data-day-color="#0EA5E9" class="day-chip"><span class="day-dot" style="background:#0EA5E9"></span>D4(화·디즈니)</button>
+        <button data-day-toggle="d5" data-day-color="#10B981" class="day-chip"><span class="day-dot" style="background:#10B981"></span>D5(수)</button>
+        <button id="dayAllBtn" class="day-util">전체</button>
+        <button id="dayNoneBtn" class="day-util">끄기</button>
       </div>
     </header>
 
@@ -941,14 +1032,16 @@
         </div>
 
         <div class="legend-bar">
-          <span class="legend-item"><span style="color:#D97706">★</span>숙소</span>
-          <span class="legend-item"><span style="color:#4F46E5">◆</span>시내 관광지</span>
-          <span class="legend-item"><span style="color:#7C3AED">✦</span>디즈니</span>
-          <span class="legend-item"><span style="color:#0D9488">◈</span>수향마을</span>
-          <span class="legend-item"><span style="color:#E11D48">●</span>메인식당</span>
-          <span class="legend-item"><span style="color:#EA580C">■</span>조식·야식</span>
-          <span class="legend-item"><span style="color:#059669">▲</span>간식·카페·바</span>
-          <span class="legend-item"><span class="swatch-ln" style="background:#827A04"></span>14호선(직통)</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#D97706"/><path d="M10 4.6L4.6 9.4H6.3V15H9V11.8H11V15H13.7V9.4H15.4L10 4.6Z" fill="#FFFFFF"/></svg>숙소</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#475569"/><path d="M10 3.7C10.7 3.7 11.1 4.4 11.1 5.3V8.6L16.2 11.6V13.1L11.1 11.5V14.3L12.7 15.4V16.4L10 15.7L7.3 16.4V15.4L8.9 14.3V11.5L3.8 13.1V11.6L8.9 8.6V5.3C8.9 4.4 9.3 3.7 10 3.7Z" fill="#FFFFFF"/></svg>공항</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#4F46E5"/><path d="M7.6 5.8L6.7 7.1H5.1C4.4 7.1 3.8 7.7 3.8 8.4V13.4C3.8 14.1 4.4 14.7 5.1 14.7H14.9C15.6 14.7 16.2 14.1 16.2 13.4V8.4C16.2 7.7 15.6 7.1 14.9 7.1H13.3L12.4 5.8H7.6ZM10 8.5A2.4 2.4 0 1 1 10 13.3A2.4 2.4 0 1 1 10 8.5Z" fill="#FFFFFF"/><circle cx="10" cy="10.9" r="1.2" fill="#4F46E5"/></svg>관광지</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#7C3AED"/><path d="M10 3.5L11.6 6.8V10.1H13.2V8.2L14.3 6.2L15.4 8.2V15.3H11.2V13.1C11.2 12.2 8.8 12.2 8.8 13.1V15.3H4.6V8.2L5.7 6.2L6.8 8.2V10.1H8.4V6.8L10 3.5Z" fill="#FFFFFF"/></svg>디즈니</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#0D9488"/><path d="M4.4 7.8C6 6.4 14 6.4 15.6 7.8V9.2C13.7 8 6.3 8 4.4 9.2V7.8ZM5 10.6H15V13.4H12.7C12.4 11.9 11.3 11 10 11C8.7 11 7.6 11.9 7.3 13.4H5V10.6Z" fill="#FFFFFF"/><path d="M4.2 15.1Q6 14.1 7.8 15.1T11.4 15.1T15.8 15.1" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></svg>수향마을</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#E11D48"/><path d="M6.3 4.8V8.4M7.7 4.8V8.4M9.1 4.8V8.4M6.3 8.1C6.3 9.4 7 9.9 7.7 9.9C8.4 9.9 9.1 9.4 9.1 8.1M7.7 9.9V15.3" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"/><ellipse cx="12.9" cy="7.5" rx="1.75" ry="2.6" fill="#FFFFFF"/><path d="M12.9 9.6V15.3" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></svg>식당</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#EA580C"/><path d="M4.2 9.9H15.8C15.5 13.1 13.1 15 10 15C6.9 15 4.5 13.1 4.2 9.9Z" fill="#FFFFFF"/><path d="M7.8 8.3Q7.1 7.1 7.9 5.9M10.4 8.3Q9.7 7.1 10.5 5.9M13 8.3Q12.3 7.1 13.1 5.9" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"/></svg>조식·야식</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#059669"/><path d="M11.6 4.4L10.3 8" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/><path d="M5.7 7.7H14.3V9H5.7Z" fill="#FFFFFF"/><path d="M6.5 9.2H13.5L12.6 15.1H7.4Z" fill="#FFFFFF"/></svg>간식·카페</span>
+          <span class="legend-item"><svg class="leg-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#BE185D"/><path d="M5 5.6H15L10 11Z" fill="#FFFFFF"/><path d="M10 10.5V14.7M7.2 14.9H12.8" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>바</span>
+          <span class="legend-item"><span class="swatch-ln" style="background:#827A04"></span>14호선</span>
         </div>
 
         <button id="mobileDrawerToggle" class="mob-toggle">목록 열기</button>
@@ -1496,13 +1589,13 @@
       centerLat: PRESETS.core.lat,
       centerLon: PRESETS.core.lon,
       zoom: PRESETS.core.zoom,
-      layers: { base:true, city:true, suburb:true, main:true, delivery:true, snack:true, metro:true, routes:true },
+      layers: { base:true, city:true, suburb:true, main:true, delivery:true, snack:true, metro:true },
       activeTab: 'food',
       search: '',
       selectedBrandId: null,       // Highlight all branches of this brand
       isolateBrand: false,         // Hide other food brands when true
       activeMetroLine: null,       // Highlight single metro line when set
-      activeRoutes: new Set(['d1','d2','d3','d4','d5']),
+      activeRoutes: new Set(['d1']),
       routes: cloneDefaultRoutes(),
       slots: loadSlotsFromStorage(),
       activeSlot: 'default',
@@ -1644,47 +1737,249 @@
       draw();
     }
 
-    function drawMarkerShape(shape, x, y, r, fill, stroke, lw) {
+    function getAttrBadgeStyle(a) {
+      if (a.id === 'hotel') return { shape:'square', icon:'home', color:'#D97706', r:12.5 };
+      if (a.id === 'airport') return { shape:'square', icon:'plane', color:'#475569', r:11.0 };
+      if (a.kind === 'disney') return { shape:'square', icon:'castle', color:'#7C3AED', r:12.0 };
+      if (a.kind === 'water') return { shape:'square', icon:'bridge', color:'#0D9488', r:11.0 };
+      return { shape:'square', icon:'camera', color:'#4F46E5', r:10.5 };
+    }
+
+    function getFoodBadgeStyle(brand) {
+      if (brand.id === 'bvlgari') return { shape:'circle', icon:'cocktail', color:'#BE185D', r:9.5 };
+      if (brand.group === 'delivery') return { shape:'circle', icon:'bowl', color:'#EA580C', r:8.5 };
+      if (brand.group === 'snack') return { shape:'circle', icon:'cup', color:'#059669', r:8.5 };
+      return { shape:'circle', icon:'forkspoon', color:'#E11D48', r:8.8 };
+    }
+
+    function getStopBadgeRadius(ref) {
+      if (ref.startsWith('f:')) {
+        const [, bid, idx] = ref.split(':');
+        const b = BRAND_BY_ID[bid];
+        const br = b.branches[Number(idx)];
+        return getFoodBadgeStyle(b).r + (br.rec ? 1.3 : 0);
+      }
+      return getAttrBadgeStyle(ATTR_BY_ID[ref]).r;
+    }
+
+    function drawIconBadge(containerShape, iconType, x, y, r, fill, borderColor, lw) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.22)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 1.5;
       ctx.beginPath();
-      if (shape === 'diamond') {
-        ctx.moveTo(x, y - r*1.25);
-        ctx.lineTo(x + r*1.15, y);
-        ctx.lineTo(x, y + r*1.25);
-        ctx.lineTo(x - r*1.15, y);
-        ctx.closePath();
-      } else if (shape === 'star') {
-        const spikes = 5, outer = r*1.45, inner = r*0.62;
-        for (let i = 0; i < spikes * 2; i++) {
-          const rad = i % 2 === 0 ? outer : inner;
-          const ang = -Math.PI/2 + i * Math.PI / spikes;
-          const px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-      } else if (shape === 'circle') {
+      if (containerShape === 'square') {
+        const s = r * 0.96;
+        const rad = Math.max(4, r * 0.36);
+        ctx.roundRect(x - s, y - s, s * 2, s * 2, rad);
+      } else {
         ctx.arc(x, y, r, 0, Math.PI * 2);
-      } else if (shape === 'square') {
-        const rr = r * 0.95;
-        ctx.roundRect(x - rr, y - rr, rr * 2, rr * 2, 3);
-      } else if (shape === 'triangle') {
-        ctx.moveTo(x, y - r*1.25);
-        ctx.lineTo(x + r*1.2, y + r*0.95);
-        ctx.lineTo(x - r*1.2, y + r*0.95);
-        ctx.closePath();
-      } else if (shape === 'water') {
-        ctx.moveTo(x, y - r*1.3);
-        ctx.lineTo(x + r*1.2, y);
-        ctx.lineTo(x, y + r*1.3);
-        ctx.lineTo(x - r*1.2, y);
-        ctx.closePath();
       }
       ctx.fillStyle = fill;
       ctx.fill();
-      if (stroke) {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = lw || 1.6;
+      ctx.restore();
+
+      if (borderColor) {
+        ctx.beginPath();
+        if (containerShape === 'square') {
+          const s = r * 0.96;
+          const rad = Math.max(4, r * 0.36);
+          ctx.roundRect(x - s, y - s, s * 2, s * 2, rad);
+        } else {
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+        }
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = lw || 1.8;
         ctx.stroke();
       }
+
+      // Draw crisp white vector glyph centered at (x, y)
+      const u = r * 0.62;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (iconType === 'home') {
+        ctx.beginPath();
+        ctx.moveTo(0, -u * 0.92);
+        ctx.lineTo(-u * 0.95, -u * 0.05);
+        ctx.lineTo(-u * 0.66, -u * 0.05);
+        ctx.lineTo(-u * 0.66, u * 0.85);
+        ctx.lineTo(u * 0.66, u * 0.85);
+        ctx.lineTo(u * 0.66, -u * 0.05);
+        ctx.lineTo(u * 0.95, -u * 0.05);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = fill;
+        ctx.fillRect(-u * 0.22, u * 0.22, u * 0.44, u * 0.64);
+      } else if (iconType === 'plane') {
+        ctx.beginPath();
+        ctx.moveTo(0, -u * 0.98);
+        ctx.quadraticCurveTo(u * 0.2, -u * 0.86, u * 0.2, -u * 0.62);
+        ctx.lineTo(u * 0.2, -u * 0.2);
+        ctx.lineTo(u * 0.98, u * 0.24);
+        ctx.lineTo(u * 0.98, u * 0.45);
+        ctx.lineTo(u * 0.2, u * 0.22);
+        ctx.lineTo(u * 0.2, u * 0.62);
+        ctx.lineTo(u * 0.46, u * 0.82);
+        ctx.lineTo(u * 0.46, u * 0.98);
+        ctx.lineTo(0, u * 0.84);
+        ctx.lineTo(-u * 0.46, u * 0.98);
+        ctx.lineTo(-u * 0.46, u * 0.82);
+        ctx.lineTo(-u * 0.2, u * 0.62);
+        ctx.lineTo(-u * 0.2, u * 0.22);
+        ctx.lineTo(-u * 0.98, u * 0.45);
+        ctx.lineTo(-u * 0.98, u * 0.24);
+        ctx.lineTo(-u * 0.2, -u * 0.2);
+        ctx.lineTo(-u * 0.2, -u * 0.62);
+        ctx.quadraticCurveTo(-u * 0.2, -u * 0.86, 0, -u * 0.98);
+        ctx.closePath();
+        ctx.fill();
+      } else if (iconType === 'camera') {
+        ctx.beginPath();
+        ctx.roundRect(-u * 0.92, -u * 0.44, u * 1.84, u * 1.24, u * 0.24);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-u * 0.42, -u * 0.44);
+        ctx.lineTo(-u * 0.26, -u * 0.78);
+        ctx.lineTo(u * 0.26, -u * 0.78);
+        ctx.lineTo(u * 0.42, -u * 0.44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, u * 0.18, u * 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, u * 0.18, u * 0.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+      } else if (iconType === 'castle') {
+        ctx.beginPath();
+        // Center tall spire + left/right turrets
+        ctx.moveTo(0, -u * 0.98);
+        ctx.lineTo(u * 0.27, -u * 0.42);
+        ctx.lineTo(u * 0.27, u * 0.05);
+        ctx.lineTo(u * 0.56, u * 0.05);
+        ctx.lineTo(u * 0.56, -u * 0.24);
+        ctx.lineTo(u * 0.74, -u * 0.58);
+        ctx.lineTo(u * 0.92, -u * 0.24);
+        ctx.lineTo(u * 0.92, u * 0.88);
+        ctx.lineTo(-u * 0.92, u * 0.88);
+        ctx.lineTo(-u * 0.92, -u * 0.24);
+        ctx.lineTo(-u * 0.74, -u * 0.58);
+        ctx.lineTo(-u * 0.56, -u * 0.24);
+        ctx.lineTo(-u * 0.56, u * 0.05);
+        ctx.lineTo(-u * 0.27, u * 0.05);
+        ctx.lineTo(-u * 0.27, -u * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, u * 0.54, u * 0.24, Math.PI, 0, false);
+        ctx.lineTo(u * 0.24, u * 0.89);
+        ctx.lineTo(-u * 0.24, u * 0.89);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      } else if (iconType === 'bridge') {
+        // Curved roof/deck top
+        ctx.beginPath();
+        ctx.moveTo(-u * 0.96, -u * 0.16);
+        ctx.quadraticCurveTo(0, -u * 0.82, u * 0.96, -u * 0.16);
+        ctx.lineTo(u * 0.96, u * 0.48);
+        ctx.lineTo(u * 0.5, u * 0.48);
+        ctx.arc(0, u * 0.48, u * 0.5, 0, Math.PI, true);
+        ctx.lineTo(-u * 0.96, u * 0.48);
+        ctx.closePath();
+        ctx.fill();
+        // Water ripple wave below
+        ctx.lineWidth = Math.max(1.2, u * 0.22);
+        ctx.beginPath();
+        ctx.moveTo(-u * 0.92, u * 0.78);
+        ctx.quadraticCurveTo(-u * 0.46, u * 0.58, 0, u * 0.78);
+        ctx.quadraticCurveTo(u * 0.46, u * 0.98, u * 0.92, u * 0.78);
+        ctx.stroke();
+      } else if (iconType === 'forkspoon') {
+        const lw2 = Math.max(1.15, u * 0.22);
+        // Fork (left)
+        ctx.lineWidth = lw2;
+        const fx = -u * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(fx - u * 0.28, -u * 0.92);
+        ctx.lineTo(fx - u * 0.28, -u * 0.25);
+        ctx.moveTo(fx, -u * 0.92);
+        ctx.lineTo(fx, u * 0.92);
+        ctx.moveTo(fx + u * 0.28, -u * 0.92);
+        ctx.lineTo(fx + u * 0.28, -u * 0.25);
+        ctx.moveTo(fx - u * 0.28, -u * 0.25);
+        ctx.quadraticCurveTo(fx - u * 0.28, u * 0.04, fx, u * 0.04);
+        ctx.quadraticCurveTo(fx + u * 0.28, u * 0.04, fx + u * 0.28, -u * 0.25);
+        ctx.stroke();
+        // Spoon (right)
+        const sx = u * 0.48;
+        ctx.beginPath();
+        ctx.ellipse(sx, -u * 0.46, u * 0.3, u * 0.46, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.lineWidth = lw2 * 1.1;
+        ctx.moveTo(sx, -u * 0.04);
+        ctx.lineTo(sx, u * 0.92);
+        ctx.stroke();
+      } else if (iconType === 'bowl') {
+        // Bowl body
+        ctx.beginPath();
+        ctx.moveTo(-u * 0.98, u * 0.02);
+        ctx.lineTo(u * 0.98, u * 0.02);
+        ctx.quadraticCurveTo(u * 0.88, u * 0.86, 0, u * 0.88);
+        ctx.quadraticCurveTo(-u * 0.88, u * 0.86, -u * 0.98, u * 0.02);
+        ctx.closePath();
+        ctx.fill();
+        // Steam wisps
+        ctx.lineWidth = Math.max(1.1, u * 0.21);
+        for (const sx of [-u * 0.42, 0, u * 0.42]) {
+          ctx.beginPath();
+          ctx.moveTo(sx, -u * 0.22);
+          ctx.quadraticCurveTo(sx - u * 0.14, -u * 0.48, sx + u * 0.06, -u * 0.78);
+          ctx.stroke();
+        }
+      } else if (iconType === 'cup') {
+        // Straw
+        ctx.lineWidth = Math.max(1.15, u * 0.23);
+        ctx.beginPath();
+        ctx.moveTo(u * 0.24, -u * 0.98);
+        ctx.lineTo(u * 0.05, -u * 0.32);
+        ctx.stroke();
+        // Lid rim
+        ctx.fillRect(-u * 0.78, -u * 0.4, u * 1.56, u * 0.24);
+        // Tapered cup body
+        ctx.beginPath();
+        ctx.moveTo(-u * 0.64, -u * 0.12);
+        ctx.lineTo(u * 0.64, -u * 0.12);
+        ctx.lineTo(u * 0.46, u * 0.92);
+        ctx.lineTo(-u * 0.46, u * 0.92);
+        ctx.closePath();
+        ctx.fill();
+      } else if (iconType === 'cocktail') {
+        // Martini bowl
+        ctx.beginPath();
+        ctx.moveTo(-u * 0.86, -u * 0.76);
+        ctx.lineTo(u * 0.86, -u * 0.76);
+        ctx.lineTo(0, u * 0.18);
+        ctx.closePath();
+        ctx.fill();
+        // Stem + base
+        ctx.lineWidth = Math.max(1.2, u * 0.24);
+        ctx.beginPath();
+        ctx.moveTo(0, u * 0.12);
+        ctx.lineTo(0, u * 0.84);
+        ctx.moveTo(-u * 0.5, u * 0.84);
+        ctx.lineTo(u * 0.5, u * 0.84);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function boxesOverlap(a, b) {
@@ -1796,8 +2091,9 @@
         }
       }
 
-      // 6. Day 1~5 Routes (uses editable state.routes + numbered step badges when editing)
-      if (state.layers.routes) {
+      // 6. Day 1~5 Routes (individual toggles via state.activeRoutes)
+      const editStepBadges = [];
+      if (state.activeRoutes.size > 0) {
         const editId = state.editingDayId;
         const orderedRoutes = editId
           ? [...state.routes.filter(r => r.id !== editId), ...state.routes.filter(r => r.id === editId)]
@@ -1814,8 +2110,8 @@
           });
           ctx.save();
           ctx.strokeStyle = route.color;
-          ctx.lineWidth = isEditing ? 3.8 : 2.5;
-          ctx.globalAlpha = dim ? 0.22 : (isEditing ? 0.96 : 0.82);
+          ctx.lineWidth = isEditing ? 3.8 : 2.6;
+          ctx.globalAlpha = dim ? 0.22 : (isEditing ? 0.96 : 0.85);
           ctx.setLineDash([8, 5]);
           if (screenPts.length >= 2) {
             ctx.beginPath();
@@ -1844,31 +2140,15 @@
             }
           }
 
-          // Numbered circular badges when editing this day (combine duplicate stops like 1·6)
+          // Defer numbered circular badges so they render cleanly above icon badges
           if (isEditing) {
             const grouped = new Map();
             screenPts.forEach(([x, y, , ref], idx) => {
-              if (!grouped.has(ref)) grouped.set(ref, { x, y, nums: [] });
+              if (!grouped.has(ref)) grouped.set(ref, { x, y, nums: [], ref });
               grouped.get(ref).nums.push(idx + 1);
             });
-            ctx.globalAlpha = 1;
-            ctx.font = '800 12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            grouped.forEach(({ x, y, nums }) => {
-              const txt = nums.join('·');
-              const bx = x + 13, by = y - 13;
-              const w = Math.max(20, ctx.measureText(txt).width + 10);
-              const h = 20;
-              ctx.beginPath();
-              ctx.roundRect(bx - w/2, by - h/2, w, h, 10);
-              ctx.fillStyle = route.color;
-              ctx.fill();
-              ctx.strokeStyle = pal.ringBg;
-              ctx.lineWidth = 2;
-              ctx.stroke();
-              ctx.fillStyle = '#FFFFFF';
-              ctx.fillText(txt, bx, by + 0.5);
+            grouped.forEach(entry => {
+              editStepBadges.push({ ...entry, color: route.color });
             });
           }
           ctx.restore();
@@ -1900,11 +2180,11 @@
         });
       }
 
-      // 7. Food Branch Markers (distinct shapes: circle=main, rounded square=breakfast/delivery, triangle=snack/cafe/bar)
+      // 7. Food Branch Markers (circle icon badges: fork+spoon, bowl, cup, cocktail)
       ALL_BRANCHES.forEach(item => {
         if (!isBranchVisible(item)) return;
         const [x, y] = project(item.lat, item.lon);
-        if (x < -25 || x > cw + 25 || y < -25 || y > ch + 25) return;
+        if (x < -28 || x > cw + 28 || y < -28 || y > ch + 28) return;
 
         const isBrandHL = state.selectedBrandId === item.brand.id;
         const dimOther = state.selectedBrandId && !isBrandHL && !state.isolateBrand;
@@ -1912,10 +2192,10 @@
         const isHov = state.hoveredItem?.type === 'branch' && state.hoveredItem.key === item.key;
         const isRec = !!item.branch.rec;
 
-        let shape = 'circle', color = '#E11D48', r = 6.5;
-        if (item.brand.group === 'delivery') { shape = 'square'; color = '#EA580C'; r = 5.6; }
-        if (item.brand.group === 'snack')    { shape = 'triangle'; color = '#059669'; r = 6.0; }
-        if (isRec) r += 1.2;
+        const st = getFoodBadgeStyle(item.brand);
+        const color = st.color;
+        let r = st.r;
+        if (isRec) r += 1.3;
         if (isBrandHL) r += 2.2;
         if (isSel || isHov) r += 2.0;
 
@@ -1924,7 +2204,7 @@
           const pulse = 1 + 0.35 * Math.sin(pulsePhase);
           ctx.save();
           ctx.beginPath();
-          ctx.arc(x, y, r * 1.9 * pulse, 0, Math.PI * 2);
+          ctx.arc(x, y, r * 1.75 * pulse, 0, Math.PI * 2);
           ctx.strokeStyle = color;
           ctx.globalAlpha = 0.55;
           ctx.lineWidth = 2.2;
@@ -1934,10 +2214,10 @@
 
         ctx.save();
         ctx.globalAlpha = dimOther ? 0.25 : 1;
-        drawMarkerShape(shape, x, y, r, color, pal.ringBg, isSel || isBrandHL ? 2.4 : 1.5);
+        drawIconBadge(st.shape, st.icon, x, y, r, color, pal.ringBg, isSel || isBrandHL ? 2.4 : 1.7);
         ctx.restore();
 
-        renderedHits.push({ x, y, r: Math.max(10, r + 4), item, z: isBrandHL ? 8 : (isRec ? 5 : 3) });
+        renderedHits.push({ x, y, r: Math.max(11, r + 4), item, z: isBrandHL ? 8 : (isRec ? 5 : 3) });
 
         // Label rules for food
         if (isBrandHL || isSel || isHov || state.zoom >= 15.3) {
@@ -1949,26 +2229,24 @@
         }
       });
 
-      // 8. Attraction / Hub Markers (on top, strictly distinct shapes!)
+      // 8. Attraction / Hub Markers (rounded-square icon badges on top!)
       ATTRACTIONS.forEach(a => {
         if (!isAttrVisible(a)) return;
         const [x, y] = project(a.lat, a.lon);
-        if (x < -25 || x > cw + 25 || y < -25 || y > ch + 25) return;
+        if (x < -30 || x > cw + 30 || y < -30 || y > ch + 30) return;
 
         const isSel = state.selectedItem?.type === 'attr' && state.selectedItem.id === a.id;
         const isHov = state.hoveredItem?.type === 'attr' && state.hoveredItem.id === a.id;
 
-        let shape = 'diamond', color = '#4F46E5', r = 8.2;
-        if (a.id === 'hotel')   { shape = 'star'; color = '#D97706'; r = 10.5; }
-        else if (a.id === 'airport') { shape = 'square'; color = '#475569'; r = 9.0; }
-        else if (a.kind === 'disney') { shape = 'star'; color = '#7C3AED'; r = 10.0; }
-        else if (a.kind === 'water')  { shape = 'water'; color = '#0D9488'; r = 9.2; }
-        if (isSel || isHov) r += 2.2;
+        const st = getAttrBadgeStyle(a);
+        const color = st.color;
+        let r = st.r;
+        if (isSel || isHov) r += 2.0;
 
         if (a.id === 'hotel' || isSel) {
           ctx.save();
           ctx.beginPath();
-          ctx.arc(x, y, r * 1.65, 0, Math.PI * 2);
+          ctx.arc(x, y, r * 1.55, 0, Math.PI * 2);
           ctx.strokeStyle = color;
           ctx.globalAlpha = 0.4;
           ctx.lineWidth = 2;
@@ -1976,22 +2254,42 @@
           ctx.restore();
         }
 
-        drawMarkerShape(shape, x, y, r, color, pal.ringBg, isSel ? 2.6 : 2.0);
-        if (a.kind === 'water') {
-          ctx.beginPath();
-          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = pal.ringBg;
-          ctx.fill();
-        }
+        drawIconBadge(st.shape, st.icon, x, y, r, color, pal.ringBg, isSel ? 2.6 : 2.0);
 
-        renderedHits.push({ x, y, r: Math.max(12, r + 5), item: { type:'attr', ...a }, z: 10 });
+        renderedHits.push({ x, y, r: Math.max(13, r + 5), item: { type:'attr', ...a }, z: 10 });
 
         const shortName = a.name.replace(' (숙소)', '').replace(' (수향마을)', '').replace(' (정안사)', '').replace(' (1000 Trees)', '').replace(' (PVG)', '');
         const prio = isSel || isHov ? 120 : (a.priority >= 95 ? 95 : a.priority);
         if (isSel || isHov || state.zoom >= 11.4 || a.priority >= 88) {
-          queueLabel(x, y, a.id === 'hotel' ? '★ 숙소(디이튼)' : shortName, a.id === 'hotel' ? '#D97706' : (pal.fg), -r - 11, prio, a.priority >= 85 || isSel);
+          queueLabel(x, y, a.id === 'hotel' ? '숙소(디이튼)' : shortName, a.id === 'hotel' ? '#D97706' : (pal.fg), -r - 11, prio, a.priority >= 85 || isSel);
         }
       });
+
+      // 8.5 Numbered editing step badges above icon corners
+      if (editStepBadges.length) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.font = '800 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        editStepBadges.forEach(({ x, y, nums, ref, color }) => {
+          const br = getStopBadgeRadius(ref);
+          const txt = nums.join('·');
+          const bx = x + br + 5, by = y - br - 3;
+          const w = Math.max(20, ctx.measureText(txt).width + 10);
+          const h = 20;
+          ctx.beginPath();
+          ctx.roundRect(bx - w/2, by - h/2, w, h, 10);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.strokeStyle = pal.ringBg;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(txt, bx, by + 0.5);
+        });
+        ctx.restore();
+      }
 
       // 9. Draw Labels with anti-overlap (highest priority wins; minimum 12px!)
       pendingLabels.sort((a, b) => b.priority - a.priority);
@@ -2305,8 +2603,8 @@
         actions.appendChild(buildInspectorAddRow(item.id));
       } else if (item.type === 'branch') {
         const b = item.brand, br = item.branch;
-        const color = b.group === 'main' ? '#E11D48' : (b.group === 'delivery' ? '#EA580C' : '#059669');
-        const gLabel = b.group === 'main' ? '메인 식당' : (b.sub || '간식·카페·바');
+        const color = getFoodBadgeStyle(b).color;
+        const gLabel = b.id === 'bvlgari' ? '루프탑 바' : (b.group === 'main' ? '메인 식당' : (b.sub || '간식·카페·바'));
         badge.style.background = color;
         badge.style.color = '#FFFFFF';
         badge.textContent = `${gLabel} · ${b.cat} (${b.branches.length}개 지점)`;
@@ -2402,7 +2700,6 @@
       if (!rt || !isValidRef(ref)) return;
       rt.pts.push(ref);
       state.activeRoutes.add(dayId);
-      state.layers.routes = true;
       state.dirty = true;
       showToast(`${rt.name.split(' ')[0]} ${rt.name.split(' ')[1]}에 추가: ${shortStopName(ref)}`);
       syncTopUI();
@@ -2576,7 +2873,36 @@
         const isA = btn.dataset.mode === activeMode;
         btn.className = `mode-btn ${isA ? 'active' : ''}`;
       });
+      document.querySelectorAll('.day-chip').forEach(btn => {
+        const id = btn.dataset.dayToggle;
+        const col = btn.dataset.dayColor;
+        const on = state.activeRoutes.has(id);
+        btn.classList.toggle('off', !on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) {
+          btn.style.borderColor = col;
+          btn.style.background = `${col}22`;
+        } else {
+          btn.style.borderColor = '';
+          btn.style.background = '';
+        }
+      });
     }
+
+    document.querySelectorAll('.day-chip').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.dayToggle;
+        if (state.activeRoutes.has(id)) state.activeRoutes.delete(id);
+        else state.activeRoutes.add(id);
+        syncTopUI();
+        renderMetroTab();
+        draw();
+      };
+    });
+    const dayAllBtn = document.getElementById('dayAllBtn');
+    const dayNoneBtn = document.getElementById('dayNoneBtn');
+    if (dayAllBtn) dayAllBtn.onclick = () => { state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
+    if (dayNoneBtn) dayNoneBtn.onclick = () => { state.activeRoutes.clear(); syncTopUI(); renderMetroTab(); draw(); };
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.onclick = () => {
@@ -2641,13 +2967,25 @@
     // =========================================================================
     // 9. SIDEBAR RENDERERS
     // =========================================================================
+    function iconSvg(type, color) {
+      if (type === 'home') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M10 4.6L4.6 9.4H6.3V15H9V11.8H11V15H13.7V9.4H15.4L10 4.6Z" fill="#FFFFFF"/></svg>`;
+      if (type === 'camera') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M7.6 5.8L6.7 7.1H5.1C4.4 7.1 3.8 7.7 3.8 8.4V13.4C3.8 14.1 4.4 14.7 5.1 14.7H14.9C15.6 14.7 16.2 14.1 16.2 13.4V8.4C16.2 7.7 15.6 7.1 14.9 7.1H13.3L12.4 5.8H7.6ZM10 8.5A2.4 2.4 0 1 1 10 13.3A2.4 2.4 0 1 1 10 8.5Z" fill="#FFFFFF"/><circle cx="10" cy="10.9" r="1.2" fill="${color}"/></svg>`;
+      if (type === 'castle') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M10 3.5L11.6 6.8V10.1H13.2V8.2L14.3 6.2L15.4 8.2V15.3H11.2V13.1C11.2 12.2 8.8 12.2 8.8 13.1V15.3H4.6V8.2L5.7 6.2L6.8 8.2V10.1H8.4V6.8L10 3.5Z" fill="#FFFFFF"/></svg>`;
+      if (type === 'bridge') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="${color}"/><path d="M4.4 7.8C6 6.4 14 6.4 15.6 7.8V9.2C13.7 8 6.3 8 4.4 9.2V7.8ZM5 10.6H15V13.4H12.7C12.4 11.9 11.3 11 10 11C8.7 11 7.6 11.9 7.3 13.4H5V10.6Z" fill="#FFFFFF"/><path d="M4.2 15.1Q6 14.1 7.8 15.1T11.4 15.1T15.8 15.1" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+      if (type === 'forkspoon') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="${color}"/><path d="M6.3 4.8V8.4M7.7 4.8V8.4M9.1 4.8V8.4M6.3 8.1C6.3 9.4 7 9.9 7.7 9.9C8.4 9.9 9.1 9.4 9.1 8.1M7.7 9.9V15.3" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"/><ellipse cx="12.9" cy="7.5" rx="1.75" ry="2.6" fill="#FFFFFF"/><path d="M12.9 9.6V15.3" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+      if (type === 'bowl') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="${color}"/><path d="M4.2 9.9H15.8C15.5 13.1 13.1 15 10 15C6.9 15 4.5 13.1 4.2 9.9Z" fill="#FFFFFF"/><path d="M7.8 8.3Q7.1 7.1 7.9 5.9M10.4 8.3Q9.7 7.1 10.5 5.9M13 8.3Q12.3 7.1 13.1 5.9" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"/></svg>`;
+      if (type === 'cup') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="${color}"/><path d="M11.6 4.4L10.3 8" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/><path d="M5.7 7.7H14.3V9H5.7Z" fill="#FFFFFF"/><path d="M6.5 9.2H13.5L12.6 15.1H7.4Z" fill="#FFFFFF"/></svg>`;
+      if (type === 'cocktail') return `<svg class="chip-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="${color}"/><path d="M5 5.6H15L10 11Z" fill="#FFFFFF"/><path d="M10 10.5V14.7M7.2 14.9H12.8" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+      return '';
+    }
+
     function renderFoodTab() {
       const box = document.getElementById('tabFood');
       box.innerHTML = '';
       const groups = [
-        { key:'main', label:'● 메인 식당 (8개 브랜드)', color:'#E11D48' },
-        { key:'delivery', label:'■ 조식 · 배달/야식 (8개 브랜드)', color:'#EA580C' },
-        { key:'snack', label:'▲ 간식 · 카페 · 바 (10개 브랜드)', color:'#059669' }
+        { key:'main', label:`${iconSvg('forkspoon', '#E11D48')} 메인 식당 (8개 브랜드)`, color:'#E11D48' },
+        { key:'delivery', label:`${iconSvg('bowl', '#EA580C')} 조식 · 배달/야식 (8개 브랜드)`, color:'#EA580C' },
+        { key:'snack', label:`${iconSvg('cup', '#059669')} ${iconSvg('cocktail', '#BE185D')} 간식 · 카페 · 바 (10개 브랜드)`, color:'#059669' }
       ];
 
       groups.forEach(g => {
@@ -2664,7 +3002,7 @@
         const hdr = document.createElement('div');
         hdr.className = 'sec-hdr';
         hdr.style.color = g.color;
-        hdr.innerHTML = `<span>${g.label}</span><span class="sec-count">${brands.reduce((s,b)=>s+b.branches.length,0)}지점</span>`;
+        hdr.innerHTML = `<span class="sec-title-ico">${g.label}</span><span class="sec-count">${brands.reduce((s,b)=>s+b.branches.length,0)}지점</span>`;
         sec.appendChild(hdr);
 
         brands.forEach(b => {
@@ -2743,9 +3081,9 @@
       const box = document.getElementById('tabAttractions');
       box.innerHTML = '';
       const groups = [
-        { key:'base', label:'★ 숙소 · 공항', color:'#D97706' },
-        { key:'city', label:'◆ 시내 관광지', color:'#4F46E5' },
-        { key:'suburb', label:'✦ 디즈니 · ◈ 수향마을', color:'#0D9488' }
+        { key:'base', label:`${iconSvg('home', '#D97706')} 숙소 · 공항`, color:'#D97706' },
+        { key:'city', label:`${iconSvg('camera', '#4F46E5')} 시내 관광지`, color:'#4F46E5' },
+        { key:'suburb', label:`${iconSvg('castle', '#7C3AED')} ${iconSvg('bridge', '#0D9488')} 디즈니 · 수향마을`, color:'#0D9488' }
       ];
       const q = state.search.trim().toLowerCase();
 
@@ -2758,7 +3096,7 @@
 
         const sec = document.createElement('div');
         sec.className = 'section-stack';
-        sec.innerHTML = `<div class="sec-hdr" style="color:${g.color}">${g.label} (${list.length}곳)</div>`;
+        sec.innerHTML = `<div class="sec-hdr" style="color:${g.color}"><span class="sec-title-ico">${g.label} (${list.length}곳)</span></div>`;
         list.forEach(a => {
           const btn = document.createElement('button');
           btn.className = 'attr-card';
@@ -2900,7 +3238,7 @@
       rSec.appendChild(rHdr);
 
       state.routes.forEach(rt => {
-        const on = state.activeRoutes.has(rt.id) && state.layers.routes;
+        const on = state.activeRoutes.has(rt.id);
         const isEditing = state.editingDayId === rt.id;
         const card = document.createElement('div');
         card.className = `day-card ${isEditing ? 'editing' : (!on ? 'dimmed' : '')}`;
@@ -2921,7 +3259,6 @@
         visBtn.className = `ce-btn ${on ? 'secondary' : ''}`;
         visBtn.textContent = on ? '표시 ON' : 'OFF';
         visBtn.onclick = () => {
-          state.layers.routes = true;
           if (state.activeRoutes.has(rt.id)) state.activeRoutes.delete(rt.id);
           else state.activeRoutes.add(rt.id);
           syncTopUI(); renderMetroTab(); draw();
@@ -2938,7 +3275,6 @@
           } else {
             state.editingDayId = rt.id;
             state.activeRoutes.add(rt.id);
-            state.layers.routes = true;
             state.quickAddQuery = '';
             if (rt.id === 'd4' && rt.pts.includes('disneyland')) applyPreset('all');
             else applyPreset('core');
@@ -3130,8 +3466,8 @@
         const onBtn = document.getElementById('routesAllOn');
         const offBtn = document.getElementById('routesAllOff');
         const clBtn = document.getElementById('clearLineBtn');
-        if (onBtn) onBtn.onclick = () => { state.layers.routes = true; state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
-        if (offBtn) offBtn.onclick = () => { state.activeRoutes.clear(); renderMetroTab(); draw(); };
+        if (onBtn) onBtn.onclick = () => { state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
+        if (offBtn) offBtn.onclick = () => { state.activeRoutes.clear(); syncTopUI(); renderMetroTab(); draw(); };
         if (clBtn) clBtn.onclick = () => { state.activeMetroLine = null; updateFilterBanner(); renderMetroTab(); draw(); };
       }, 0);
     }
