@@ -301,9 +301,10 @@
       z-index: 10;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px 10px;
+      gap: 3px 8px;
       font-size: 12px;
-      padding: 6px 10px;
+      padding: 5px 8px;
+      max-width: calc(100% - 20px);
       border-radius: 8px;
       background: var(--card-translucent);
       border: 1px solid var(--border);
@@ -2345,7 +2346,9 @@
         const barW = Math.max(36, Math.round(bestM * pxPerM));
         const label = bestM >= 1000 ? `${bestM / 1000} km` : `${bestM} m`;
         const sx = 14;
-        const sy = cw >= 640 ? ch - 52 : ch - 18;
+        const legendEl = document.querySelector('.legend-bar');
+        const legendH = (legendEl && legendEl.offsetHeight > 0) ? (legendEl.offsetHeight + 20) : (cw >= 640 ? 52 : 18);
+        const sy = ch - legendH;
         ctx.save();
         ctx.fillStyle = pal.labelHalo;
         ctx.beginPath();
