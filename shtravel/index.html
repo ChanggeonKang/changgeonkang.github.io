@@ -1179,10 +1179,10 @@
     ];
 
     const PRESETS = {
-      core:   { lat: 31.230, lon: 121.478, zoom: 13.0 },
-      pudong: { lat: 31.234, lon: 121.512, zoom: 14.0 },
-      west:   { lat: 31.188, lon: 121.310, zoom: 11.1 },
-      all:    { lat: 31.190, lon: 121.455, zoom: 10.2 }
+      core:   { lat: 31.230, lon: 121.478, zoom: 13.3 },
+      pudong: { lat: 31.234, lon: 121.514, zoom: 14.4 },
+      west:   { lat: 31.185, lon: 121.290, zoom: 11.4 },
+      all:    { lat: 31.188, lon: 121.430, zoom: 10.6 }
     };
 
     // =========================================================================
@@ -1233,7 +1233,7 @@
     const COS_LAT = Math.cos(31.23 * Math.PI / 180);
 
     function pxPerDegLat(zoom) {
-      return 128 * Math.pow(2, zoom - 10);
+      return 850 * Math.pow(2, zoom - 10);
     }
 
     let cw = 800, ch = 600, dpr = 1;
@@ -1391,7 +1391,7 @@
       // 2. Subtle lat/lon reference grid
       ctx.strokeStyle = pal.grid;
       ctx.lineWidth = 1;
-      const step = state.zoom >= 13 ? 0.02 : (state.zoom >= 11.5 ? 0.05 : 0.1);
+      const step = state.zoom >= 16.5 ? 0.002 : (state.zoom >= 15 ? 0.005 : (state.zoom >= 13.5 ? 0.01 : (state.zoom >= 12 ? 0.02 : (state.zoom >= 10.8 ? 0.05 : 0.1))));
       const [latMax, lonMin] = unproject(0, 0);
       const [latMin, lonMax] = unproject(cw, ch);
       ctx.beginPath();
@@ -1406,7 +1406,7 @@
       ctx.stroke();
 
       // 3. Waterways (Huangpu River & Suzhou Creek)
-      const riverW = Math.max(4, Math.min(34, pxPerDegLat(state.zoom) * 0.0042));
+      const riverW = Math.max(4, Math.min(180, pxPerDegLat(state.zoom) * 0.0036));
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (const key of ['huangpu', 'suzhou']) {
         const pts = RIVERS[key];
@@ -1459,7 +1459,7 @@
         });
 
         // Stations
-        const showStDot = state.zoom >= 10.7;
+        const showStDot = state.zoom >= 10.2;
         if (showStDot) {
           Object.entries(STATIONS).forEach(([sid, st]) => {
             const [la, lo, ko, zh, lines] = st;
@@ -1534,7 +1534,7 @@
       }
 
       // Station labels (when zoomed in OR single metro line highlighted)
-      if (state.layers.metro && (state.zoom >= 13.1 || state.activeMetroLine)) {
+      if (state.layers.metro && (state.zoom >= 12.6 || state.activeMetroLine)) {
         Object.entries(STATIONS).forEach(([sid, st]) => {
           const [la, lo, ko, , lines] = st;
           const isInter = lines.length >= 2;
@@ -1590,9 +1590,11 @@
         renderedHits.push({ x, y, r: Math.max(10, r + 4), item, z: isBrandHL ? 8 : (isRec ? 5 : 3) });
 
         // Label rules for food
-        if (isBrandHL || isSel || isHov) {
-          queueLabel(x, y, isBrandHL ? `${item.brand.name}·${item.branch.name.split(' ')[0]}` : item.brand.name, color, -r - 10, isSel ? 99 : 88, true);
-        } else if (!dimOther && (state.zoom >= 13.7 || (state.zoom >= 12.6 && isRec))) {
+        if (isBrandHL || isSel || isHov || state.zoom >= 15.3) {
+          const branchShort = item.branch.name.split('(')[0].trim().split(' ').slice(0, 2).join(' ');
+          const lbl = (isBrandHL || state.zoom >= 15.3) ? `${item.brand.name}·${branchShort}` : item.brand.name;
+          queueLabel(x, y, lbl, isBrandHL ? color : pal.fg, -r - 10, isSel ? 99 : (isBrandHL ? 88 : 52), isBrandHL || isRec);
+        } else if (!dimOther && (state.zoom >= 14.0 || (state.zoom >= 12.8 && isRec))) {
           queueLabel(x, y, item.brand.name, pal.fg, -r - 9, isRec ? 48 : 28, isRec);
         }
       });
@@ -1680,6 +1682,38 @@
           ctx.stroke();
           ctx.restore();
         }
+      }
+
+      // Real-world distance scale bar (bottom-left above legend on desktop)
+      {
+        const pxPerM = pxPerDegLat(state.zoom) / 111320;
+        const stepsM = [5000, 2000, 1000, 500, 200, 100, 50, 20];
+        let bestM = 1000;
+        for (const m of stepsM) {
+          const w = m * pxPerM;
+          if (w >= 56 && w <= 135) { bestM = m; break; }
+          if (w < 56) bestM = m;
+        }
+        const barW = Math.max(36, Math.round(bestM * pxPerM));
+        const label = bestM >= 1000 ? `${bestM / 1000} km` : `${bestM} m`;
+        const sx = 14;
+        const sy = cw >= 640 ? ch - 52 : ch - 18;
+        ctx.save();
+        ctx.fillStyle = pal.labelHalo;
+        ctx.beginPath();
+        ctx.roundRect(sx - 6, sy - 21, Math.max(barW + 12, 62), 27, 5);
+        ctx.fill();
+        ctx.strokeStyle = pal.fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 5); ctx.lineTo(sx, sy); ctx.lineTo(sx + barW, sy); ctx.lineTo(sx + barW, sy - 5);
+        ctx.stroke();
+        ctx.font = '700 12px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = pal.fg;
+        ctx.fillText(label, sx, sy - 4);
+        ctx.restore();
       }
 
       ctx.restore();
@@ -1815,21 +1849,27 @@
 
     function zoomAt(mx, my, delta) {
       const [latBefore, lonBefore] = unproject(mx, my);
-      state.zoom = Math.max(9.6, Math.min(16.0, state.zoom + delta));
+      state.zoom = Math.max(9.2, Math.min(18.5, state.zoom + delta));
       const [latAfter, lonAfter] = unproject(mx, my);
       state.centerLat += (latBefore - latAfter);
       state.centerLon += (lonBefore - lonAfter);
       draw();
     }
 
+    canvas.addEventListener('dblclick', e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      zoomAt(e.clientX - rect.left, e.clientY - rect.top, 1.2);
+    });
+
     canvas.addEventListener('wheel', e => {
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
-      zoomAt(e.clientX - rect.left, e.clientY - rect.top, e.deltaY < 0 ? 0.35 : -0.35);
+      zoomAt(e.clientX - rect.left, e.clientY - rect.top, e.deltaY < 0 ? 0.5 : -0.5);
     }, { passive: false });
 
-    document.getElementById('zoomInBtn').onclick = () => zoomAt(cw/2, ch/2, 0.6);
-    document.getElementById('zoomOutBtn').onclick = () => zoomAt(cw/2, ch/2, -0.6);
+    document.getElementById('zoomInBtn').onclick = () => zoomAt(cw/2, ch/2, 0.9);
+    document.getElementById('zoomOutBtn').onclick = () => zoomAt(cw/2, ch/2, -0.9);
     document.getElementById('resetBtn').onclick = () => applyPreset('core');
 
     function applyPreset(name) {
@@ -1837,7 +1877,8 @@
       if (!p) return;
       state.centerLat = p.lat;
       state.centerLon = p.lon;
-      state.zoom = p.zoom;
+      const adj = Math.max(-1.0, Math.min(0.25, Math.log2(Math.min(cw, ch) / 720)));
+      state.zoom = Math.max(9.2, Math.min(18.5, p.zoom + adj));
       draw();
     }
     document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -1882,7 +1923,7 @@
       if (panTo) {
         state.centerLat = item.lat;
         state.centerLon = item.lon;
-        if (state.zoom < 13.0) state.zoom = 13.2;
+        if (state.zoom < 14.5) state.zoom = 15.0;
       }
 
       const ins = document.getElementById('inspector');
@@ -1970,9 +2011,9 @@
       state.centerLon = (minLo + maxLo) / 2;
       const spanLa = Math.max(0.02, (maxLa - minLa) * 1.6);
       const spanLo = Math.max(0.02, (maxLo - minLo) * COS_LAT * 1.6);
-      const zLa = 10 + Math.log2(ch / (128 * spanLa));
-      const zLo = 10 + Math.log2(cw / (128 * spanLo));
-      state.zoom = Math.max(10.0, Math.min(14.0, Math.min(zLa, zLo)));
+      const zLa = 10 + Math.log2(ch / (850 * spanLa));
+      const zLo = 10 + Math.log2(cw / (850 * spanLo));
+      state.zoom = Math.max(10.0, Math.min(15.8, Math.min(zLa, zLo)));
     }
 
     function updateFilterBanner() {
@@ -2358,7 +2399,7 @@
           if (inShanghai) {
             state.centerLat = latitude;
             state.centerLon = longitude;
-            if (state.zoom < 13.0) state.zoom = 13.8;
+            if (state.zoom < 14.5) state.zoom = 15.2;
             showToast('현재 위치(상하이)로 이동했습니다');
           } else {
             showToast('현재 상하이 외 지역입니다 (지도에 파란 점 표시)');
@@ -2379,6 +2420,7 @@
     renderAttractionsTab();
     renderMetroTab();
     resize();
+    applyPreset('core');
   })();
   </script>
 </body>
