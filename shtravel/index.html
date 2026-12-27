@@ -644,6 +644,247 @@
     @media (min-width: 1024px) {
       .sidebar { width: 390px; }
     }
+    /* Shared semantic styles for Course Editor & Save Slots */
+    .slot-bar {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .slot-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .dirty-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(234, 88, 12, 0.16);
+      color: #EA580C;
+    }
+    .slot-pills {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .slot-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 2px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .slot-btn:hover { border-color: var(--primary); color: var(--foreground); }
+    .slot-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .slot-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .slot-input, .slot-select, .quick-add-input {
+      font-size: 12px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      outline: none;
+      font-family: inherit;
+    }
+    .slot-input { flex: 1; min-width: 90px; }
+    .slot-select { flex: 0 0 auto; }
+    .quick-add-input { width: 100%; }
+    .slot-input:focus, .slot-select:focus, .quick-add-input:focus { border-color: var(--primary); }
+    .ce-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      white-space: nowrap;
+      transition: opacity 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .ce-btn:hover { border-color: var(--primary); }
+    .ce-btn.primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .ce-btn.secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--border);
+    }
+    .ce-btn.danger {
+      color: #E11D48;
+      border-color: rgba(225, 29, 72, 0.35);
+    }
+    .ce-btn.pick-on {
+      background: #059669;
+      color: #FFFFFF;
+      border-color: #059669;
+    }
+    .slot-note {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .day-card {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+    .day-card.editing { border-color: var(--primary); background: var(--secondary); }
+    .day-card.dimmed { opacity: 0.65; }
+    .day-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .day-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .day-swatch { width: 12px; height: 4px; border-radius: 2px; flex-shrink: 0; display: inline-block; }
+    .day-stats {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .day-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .day-editor {
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quick-add-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .quick-add-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 170px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--card);
+      padding: 4px;
+    }
+    .quick-add-item {
+      width: 100%;
+      text-align: left;
+      padding: 5px 7px;
+      border-radius: 5px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .quick-add-item:hover { background: var(--secondary); }
+    .quick-add-tag {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+    .stop-list { display: flex; flex-direction: column; gap: 4px; }
+    .stop-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 6px;
+    }
+    .stop-num {
+      width: 20px; height: 20px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stop-name-btn {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stop-name-btn:hover { color: var(--link); }
+    .stop-btns { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .mini-btn {
+      width: 24px; height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-btn:disabled { opacity: 0.3; cursor: default; }
+    .mini-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .mini-btn.del:hover:not(:disabled) { border-color: #E11D48; color: #E11D48; }
+    .day-footer-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2px;
+      font-size: 12px;
+    }
+    .ins-add-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+    }
+  
   </style>
 </head>
 <body>
@@ -736,7 +977,7 @@
         <div class="tabs">
           <button data-tab="food" class="tab-btn">음식점 (전지점)</button>
           <button data-tab="attractions" class="tab-btn">관광지 (25)</button>
-          <button data-tab="metro" class="tab-btn">지하철 · 동선</button>
+          <button data-tab="metro" class="tab-btn">동선편집·지하철</button>
         </div>
 
         <div class="search-box">
@@ -1165,7 +1406,7 @@
       return [a.lat, a.lon, a.name];
     }
 
-    const DAY_ROUTES = [
+    const DEFAULT_DAY_ROUTES = [
       { id:'d1', name:'Day 1 (1/9 토)', desc:'공항→숙소→난징동루→와이탄→그랜드마더→숙소', color:'#EF4444',
         pts:['airport','hotel','nanjing_e','bund','f:laolao:0','hotel'] },
       { id:'d2', name:'Day 2 (1/10 일)', desc:'임시정부→점도덕→신천지→화이하이중루→티엔즈팡→예상하이→예원야경', color:'#F59E0B',
@@ -1177,6 +1418,69 @@
       { id:'d5', name:'Day 5 (1/13 수·출국)', desc:'루자쭈이·IFC→페이다추(정대광장)→숙소 짐픽업→공항', color:'#10B981',
         pts:['hotel','pearl_tower','f:feidachu:0','hotel','airport'] }
     ];
+    const DAY_ROUTES = DEFAULT_DAY_ROUTES;
+    const SLOT_KEYS = ['slot1','slot2','slot3','slot4'];
+    const STORAGE_KEY = 'shtravel_course_slots_v1';
+
+    function cloneDefaultRoutes() {
+      return DEFAULT_DAY_ROUTES.map(r => ({ id: r.id, name: r.name, color: r.color, pts: [...r.pts] }));
+    }
+
+    function isValidRef(ref) {
+      if (typeof ref !== 'string') return false;
+      if (ref.startsWith('f:')) {
+        const parts = ref.split(':');
+        if (parts.length !== 3) return false;
+        const b = BRAND_BY_ID[parts[1]];
+        const idx = Number(parts[2]);
+        return !!(b && Number.isInteger(idx) && b.branches[idx]);
+      }
+      return !!ATTR_BY_ID[ref];
+    }
+
+    function shortStopName(ref) {
+      if (ref.startsWith('f:')) {
+        const [, bid, idx] = ref.split(':');
+        const b = BRAND_BY_ID[bid], br = b.branches[Number(idx)];
+        const brShort = br.name.split('(')[0].trim().split(' ').slice(0, 2).join(' ');
+        return `${b.name} (${brShort})`;
+      }
+      return ATTR_BY_ID[ref].name.replace(' (숙소)', '').replace(' (수향마을)', '').replace(' (PVG)', '');
+    }
+
+    function calcRouteKm(pts) {
+      let km = 0;
+      const toRad = d => d * Math.PI / 180;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [la1, lo1] = resolvePoint(pts[i]);
+        const [la2, lo2] = resolvePoint(pts[i+1]);
+        const dLa = toRad(la2 - la1), dLo = toRad(lo2 - lo1);
+        const a = Math.sin(dLa/2)**2 + Math.cos(toRad(la1))*Math.cos(toRad(la2))*Math.sin(dLo/2)**2;
+        km += 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+      return km;
+    }
+
+    function loadSlotsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function persistSlotsToStorage(slots) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+        return true;
+      } catch {
+        showToast('브라우저 저장소(localStorage)에 저장할 수 없습니다');
+        return false;
+      }
+    }
 
     const PRESETS = {
       core:   { lat: 31.230, lon: 121.478, zoom: 13.3 },
@@ -1199,6 +1503,15 @@
       isolateBrand: false,         // Hide other food brands when true
       activeMetroLine: null,       // Highlight single metro line when set
       activeRoutes: new Set(['d1','d2','d3','d4','d5']),
+      routes: cloneDefaultRoutes(),
+      slots: loadSlotsFromStorage(),
+      activeSlot: 'default',
+      targetSlot: 'slot1',
+      dirty: false,
+      editingDayId: null,
+      mapPickMode: false,
+      quickAddQuery: '',
+      insAddDayId: 'd1',
       selectedItem: null,          // { type:'attr'|'branch'|'station', ... }
       hoveredItem: null,
       showRouteNums: true,
@@ -1483,43 +1796,80 @@
         }
       }
 
-      // 6. Day 1~5 Routes
+      // 6. Day 1~5 Routes (uses editable state.routes + numbered step badges when editing)
       if (state.layers.routes) {
-        DAY_ROUTES.forEach(route => {
-          if (!state.activeRoutes.has(route.id)) return;
+        const editId = state.editingDayId;
+        const orderedRoutes = editId
+          ? [...state.routes.filter(r => r.id !== editId), ...state.routes.filter(r => r.id === editId)]
+          : state.routes;
+
+        orderedRoutes.forEach(route => {
+          if (!state.activeRoutes.has(route.id) || route.pts.length === 0) return;
+          const isEditing = editId === route.id;
+          const dim = editId && !isEditing;
           const screenPts = route.pts.map(ref => {
             const [la, lo, lbl] = resolvePoint(ref);
             const [x, y] = project(la, lo);
-            return [x, y, lbl];
+            return [x, y, lbl, ref];
           });
           ctx.save();
           ctx.strokeStyle = route.color;
-          ctx.lineWidth = 2.6;
-          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = isEditing ? 3.8 : 2.5;
+          ctx.globalAlpha = dim ? 0.22 : (isEditing ? 0.96 : 0.82);
           ctx.setLineDash([8, 5]);
-          ctx.beginPath();
-          screenPts.forEach(([x, y], i) => {
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Direction arrowheads at segment midpoints
-          for (let i = 0; i < screenPts.length - 1; i++) {
-            const [x1, y1] = screenPts[i], [x2, y2] = screenPts[i+1];
-            const dist = Math.hypot(x2 - x1, y2 - y1);
-            if (dist < 28) continue;
-            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-            const ang = Math.atan2(y2 - y1, x2 - x1);
-            ctx.save();
-            ctx.translate(mx, my);
-            ctx.rotate(ang);
-            ctx.fillStyle = route.color;
+          if (screenPts.length >= 2) {
             ctx.beginPath();
-            ctx.moveTo(6, 0); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
+            screenPts.forEach(([x, y], i) => {
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Direction arrowheads at segment midpoints
+            for (let i = 0; i < screenPts.length - 1; i++) {
+              const [x1, y1] = screenPts[i], [x2, y2] = screenPts[i+1];
+              const dist = Math.hypot(x2 - x1, y2 - y1);
+              if (dist < 28) continue;
+              const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+              const ang = Math.atan2(y2 - y1, x2 - x1);
+              ctx.save();
+              ctx.translate(mx, my);
+              ctx.rotate(ang);
+              ctx.fillStyle = route.color;
+              ctx.beginPath();
+              ctx.moveTo(isEditing ? 7 : 6, 0); ctx.lineTo(-4, -4.5); ctx.lineTo(-4, 4.5);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          // Numbered circular badges when editing this day (combine duplicate stops like 1·6)
+          if (isEditing) {
+            const grouped = new Map();
+            screenPts.forEach(([x, y, , ref], idx) => {
+              if (!grouped.has(ref)) grouped.set(ref, { x, y, nums: [] });
+              grouped.get(ref).nums.push(idx + 1);
+            });
+            ctx.globalAlpha = 1;
+            ctx.font = '800 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            grouped.forEach(({ x, y, nums }) => {
+              const txt = nums.join('·');
+              const bx = x + 13, by = y - 13;
+              const w = Math.max(20, ctx.measureText(txt).width + 10);
+              const h = 20;
+              ctx.beginPath();
+              ctx.roundRect(bx - w/2, by - h/2, w, h, 10);
+              ctx.fillStyle = route.color;
+              ctx.fill();
+              ctx.strokeStyle = pal.ringBg;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillText(txt, bx, by + 0.5);
+            });
           }
           ctx.restore();
         });
@@ -1831,7 +2181,10 @@
       if (!dragMoved && activePointers.size === 0) {
         const rect = canvas.getBoundingClientRect();
         const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
-        if (hit) {
+        if (hit && state.mapPickMode && state.editingDayId && (hit.type === 'attr' || hit.type === 'branch')) {
+          const ref = hit.type === 'attr' ? hit.id : hit.key;
+          addStopToDay(state.editingDayId, ref);
+        } else if (hit) {
           selectItem(hit, false);
         } else {
           state.selectedItem = null;
@@ -1949,6 +2302,7 @@
         `;
         const cBtn = makeBtn(`📋 "${item.zh}" 복사`, 'btn-primary', () => copyText(item.zh));
         actions.appendChild(cBtn);
+        actions.appendChild(buildInspectorAddRow(item.id));
       } else if (item.type === 'branch') {
         const b = item.brand, br = item.branch;
         const color = b.group === 'main' ? '#E11D48' : (b.group === 'delivery' ? '#EA580C' : '#059669');
@@ -1978,6 +2332,7 @@
             draw();
           }));
         }
+        actions.appendChild(buildInspectorAddRow(item.key));
       } else if (item.type === 'station') {
         const mainColor = METRO_LINES.find(l => l.id === item.lines[0])?.color || '#475569';
         badge.style.background = mainColor;
@@ -2016,10 +2371,165 @@
       state.zoom = Math.max(10.0, Math.min(15.8, Math.min(zLa, zLo)));
     }
 
+    function buildInspectorAddRow(ref) {
+      const row = document.createElement('div');
+      row.className = 'ins-add-row';
+      const sel = document.createElement('select');
+      sel.className = 'slot-select';
+      const defaultDay = state.editingDayId || state.insAddDayId || 'd1';
+      state.routes.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.name.replace(/ \(.*\)/, '');
+        if (r.id === defaultDay) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => { state.insAddDayId = sel.value; };
+      const addBtn = document.createElement('button');
+      addBtn.className = 'ce-btn secondary';
+      addBtn.textContent = '+ 코스에 추가';
+      addBtn.onclick = () => {
+        state.insAddDayId = sel.value;
+        addStopToDay(sel.value, ref);
+      };
+      row.appendChild(sel);
+      row.appendChild(addBtn);
+      return row;
+    }
+
+    function addStopToDay(dayId, ref) {
+      const rt = state.routes.find(r => r.id === dayId);
+      if (!rt || !isValidRef(ref)) return;
+      rt.pts.push(ref);
+      state.activeRoutes.add(dayId);
+      state.layers.routes = true;
+      state.dirty = true;
+      showToast(`${rt.name.split(' ')[0]} ${rt.name.split(' ')[1]}에 추가: ${shortStopName(ref)}`);
+      syncTopUI();
+      renderMetroTab();
+      draw();
+    }
+
+    function moveStop(dayId, idx, delta) {
+      const rt = state.routes.find(r => r.id === dayId);
+      if (!rt) return;
+      const to = idx + delta;
+      if (to < 0 || to >= rt.pts.length) return;
+      const [item] = rt.pts.splice(idx, 1);
+      rt.pts.splice(to, 0, item);
+      state.dirty = true;
+      renderMetroTab();
+      draw();
+    }
+
+    function removeStop(dayId, idx) {
+      const rt = state.routes.find(r => r.id === dayId);
+      if (!rt) return;
+      rt.pts.splice(idx, 1);
+      state.dirty = true;
+      renderMetroTab();
+      draw();
+    }
+
+    function saveCurrentToSlot(slotKey, customLabel) {
+      if (!SLOT_KEYS.includes(slotKey)) return;
+      const prev = state.slots[slotKey] || {};
+      const label = (customLabel !== undefined ? customLabel : (prev.label || '')).trim().slice(0, 12);
+      const ptsByDay = {};
+      state.routes.forEach(r => { ptsByDay[r.id] = [...r.pts]; });
+      state.slots[slotKey] = {
+        label,
+        savedAt: new Date().toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }),
+        ptsByDay
+      };
+      if (persistSlotsToStorage(state.slots)) {
+        state.activeSlot = slotKey;
+        state.targetSlot = slotKey;
+        state.dirty = false;
+        const num = slotKey.replace('slot', '');
+        showToast(`슬롯 ${num}${label ? ` (${label})` : ''}에 저장했습니다`);
+      }
+      renderMetroTab();
+    }
+
+    function loadSlot(slotKey) {
+      if (slotKey === 'default') {
+        state.routes = cloneDefaultRoutes();
+        state.activeSlot = 'default';
+        state.dirty = false;
+        showToast('기본값 코스를 불러왔습니다');
+      } else {
+        const saved = state.slots[slotKey];
+        if (!saved || !saved.ptsByDay) {
+          state.activeSlot = slotKey;
+          state.targetSlot = slotKey;
+          showToast('빈 슬롯입니다 — 수정 후 저장을 누르세요');
+          renderMetroTab();
+          return;
+        }
+        state.routes = DEFAULT_DAY_ROUTES.map(def => {
+          const arr = Array.isArray(saved.ptsByDay[def.id]) ? saved.ptsByDay[def.id].filter(isValidRef) : [...def.pts];
+          return { id: def.id, name: def.name, color: def.color, pts: arr };
+        });
+        state.activeSlot = slotKey;
+        state.targetSlot = slotKey;
+        state.dirty = false;
+        const num = slotKey.replace('slot', '');
+        showToast(`슬롯 ${num}${saved.label ? ` (${saved.label})` : ''} 불러옴`);
+      }
+      renderMetroTab();
+      draw();
+    }
+
+    function deleteSlot(slotKey) {
+      if (!SLOT_KEYS.includes(slotKey)) return;
+      delete state.slots[slotKey];
+      persistSlotsToStorage(state.slots);
+      state.routes = cloneDefaultRoutes();
+      state.activeSlot = 'default';
+      state.dirty = false;
+      showToast(`슬롯 ${slotKey.replace('slot', '')}을 비우고 기본값으로 돌아갔습니다`);
+      renderMetroTab();
+      draw();
+    }
+
+    function copyCourseText() {
+      const slotName = state.activeSlot === 'default'
+        ? '기본값'
+        : `슬롯 ${state.activeSlot.replace('slot','')}${state.slots[state.activeSlot]?.label ? ' - ' + state.slots[state.activeSlot].label : ''}`;
+      const lines = [`[상하이 여행 코스 · ${slotName}]`];
+      state.routes.forEach(r => {
+        const km = calcRouteKm(r.pts).toFixed(1);
+        const stops = r.pts.length ? r.pts.map(shortStopName).join(' → ') : '(비어 있음)';
+        lines.push(`${r.name} (약 ${km}km): ${stops}`);
+      });
+      copyText(lines.join('\n'));
+    }
+
+    function getAllSearchableStops(q) {
+      const ql = q.trim().toLowerCase();
+      const out = [];
+      ATTRACTIONS.forEach(a => {
+        const hay = `${a.name} ${a.zh} ${a.day} ${a.metro}`.toLowerCase();
+        if (!ql || hay.includes(ql)) out.push({ ref: a.id, label: a.name, tag: a.group === 'base' ? '숙소·공항' : '관광지' });
+      });
+      ALL_BRANCHES.forEach(item => {
+        const hay = `${item.brand.name} ${item.brand.cat} ${item.brand.search} ${item.branch.name} ${item.branch.metro}`.toLowerCase();
+        if (!ql || hay.includes(ql)) {
+          out.push({ ref: item.key, label: shortStopName(item.key), tag: item.brand.cat });
+        }
+      });
+      return out.slice(0, 8);
+    }
+
     function updateFilterBanner() {
       const banner = document.getElementById('filterBanner');
       const text = document.getElementById('filterBannerText');
-      if (state.selectedBrandId) {
+      if (state.mapPickMode && state.editingDayId) {
+        const rt = state.routes.find(r => r.id === state.editingDayId);
+        text.textContent = `${rt.name} 편집 중: 지도 핀 클릭 시 코스에 추가됨`;
+        banner.classList.remove('hidden');
+      } else if (state.selectedBrandId) {
         const b = BRAND_BY_ID[state.selectedBrandId];
         text.textContent = `${b.name} 전지점 ${b.branches.length}곳 강조 중${state.isolateBrand ? ' (이 체인만 보기)' : ''}`;
         banner.classList.remove('hidden');
@@ -2033,6 +2543,7 @@
     }
 
     document.getElementById('clearFilterBtn').onclick = () => {
+      state.mapPickMode = false;
       state.selectedBrandId = null;
       state.isolateBrand = false;
       state.activeMetroLine = null;
@@ -2278,42 +2789,309 @@
       const box = document.getElementById('tabMetro');
       box.innerHTML = '';
 
-      // Day routes section
+      // 1. Immutable Default + 4 Save Slots bar
+      const slotBar = document.createElement('div');
+      slotBar.className = 'slot-bar';
+      const slotHdr = document.createElement('div');
+      slotHdr.className = 'slot-hdr';
+      slotHdr.innerHTML = `<span>코스 저장 슬롯 (기본값 보존)</span>${state.dirty ? '<span class="dirty-badge">수정됨 (미저장)</span>' : ''}`;
+      slotBar.appendChild(slotHdr);
+
+      const pills = document.createElement('div');
+      pills.className = 'slot-pills';
+      const defBtn = document.createElement('button');
+      defBtn.className = `slot-btn ${state.activeSlot === 'default' ? 'active' : ''}`;
+      defBtn.textContent = '기본값';
+      defBtn.title = '원래 기본 코스로 불러오기 (항상 보존)';
+      defBtn.onclick = () => loadSlot('default');
+      pills.appendChild(defBtn);
+
+      SLOT_KEYS.forEach((sk, i) => {
+        const saved = state.slots[sk];
+        const b = document.createElement('button');
+        b.className = `slot-btn ${state.activeSlot === sk ? 'active' : ''}`;
+        const label = saved ? (saved.label ? `●${saved.label}` : `●슬롯${i+1}`) : `슬롯${i+1}`;
+        b.textContent = label;
+        b.title = saved ? `슬롯 ${i+1} (${saved.savedAt || '저장됨'})` : `빈 슬롯 ${i+1}`;
+        b.onclick = () => loadSlot(sk);
+        pills.appendChild(b);
+      });
+      slotBar.appendChild(pills);
+
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'slot-actions';
+
+      let labelInput = null;
+      let targetSel = null;
+      if (state.activeSlot === 'default') {
+        targetSel = document.createElement('select');
+        targetSel.className = 'slot-select';
+        SLOT_KEYS.forEach((sk, i) => {
+          const opt = document.createElement('option');
+          opt.value = sk;
+          const s = state.slots[sk];
+          opt.textContent = `→ 슬롯 ${i+1}${s?.label ? ` (${s.label})` : ''}`;
+          if (sk === state.targetSlot) opt.selected = true;
+          targetSel.appendChild(opt);
+        });
+        targetSel.onchange = () => { state.targetSlot = targetSel.value; };
+        actionsRow.appendChild(targetSel);
+      } else {
+        labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.className = 'slot-input';
+        labelInput.maxLength = 12;
+        labelInput.placeholder = '슬롯 이름 (예: 우전포함)';
+        labelInput.value = state.slots[state.activeSlot]?.label || '';
+        actionsRow.appendChild(labelInput);
+      }
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'ce-btn primary';
+      saveBtn.textContent = '💾 저장';
+      saveBtn.onclick = () => {
+        if (state.activeSlot === 'default') {
+          saveCurrentToSlot(targetSel ? targetSel.value : state.targetSlot);
+        } else {
+          saveCurrentToSlot(state.activeSlot, labelInput ? labelInput.value : undefined);
+        }
+      };
+      actionsRow.appendChild(saveBtn);
+
+      const resetDefBtn = document.createElement('button');
+      resetDefBtn.className = 'ce-btn';
+      resetDefBtn.textContent = '↺ 기본값';
+      resetDefBtn.title = '기본값 코스로 되돌리기';
+      resetDefBtn.onclick = () => loadSlot('default');
+      actionsRow.appendChild(resetDefBtn);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'ce-btn';
+      copyBtn.textContent = '📋 복사';
+      copyBtn.title = '전체 5일 코스 텍스트 복사';
+      copyBtn.onclick = copyCourseText;
+      actionsRow.appendChild(copyBtn);
+
+      if (state.activeSlot !== 'default' && state.slots[state.activeSlot]) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'ce-btn danger';
+        delBtn.textContent = '비우기';
+        delBtn.onclick = () => deleteSlot(state.activeSlot);
+        actionsRow.appendChild(delBtn);
+      }
+      slotBar.appendChild(actionsRow);
+
+      const sNote = document.createElement('div');
+      sNote.className = 'slot-note';
+      sNote.textContent = state.activeSlot === 'default'
+        ? '기본값은 덮어쓰지 않고 항상 보존됩니다. 수정 후 슬롯 1~4에 저장하세요.'
+        : (state.slots[state.activeSlot]?.savedAt
+            ? `저장됨: ${state.slots[state.activeSlot].savedAt} · 이 브라우저(localStorage)에 보관`
+            : '새 슬롯 편집 중 — 저장 버튼을 누르면 이 브라우저에 보관됩니다.');
+      slotBar.appendChild(sNote);
+      box.appendChild(slotBar);
+
+      // 2. Day 1~5 Course Cards + Inline Stop Editor
       const rSec = document.createElement('div');
       rSec.className = 'section-stack';
-      rSec.innerHTML = `
-        <div class="sec-hdr">
-          <span>일정 동선 (D1~D5 겹쳐보기)</span>
-          <div class="hdr-links">
-            <button id="routesAllOn" class="link-btn">전체 켜기</button>
-            <button id="routesAllOff" class="link-btn muted">끄기</button>
-          </div>
-        </div>
-      `;
-      DAY_ROUTES.forEach(rt => {
+      const rHdr = document.createElement('div');
+      rHdr.className = 'sec-hdr';
+      rHdr.innerHTML = `<span>일정 동선 (D1~D5 · 편집 가능)</span><div class="hdr-links"><button id="routesAllOn" class="link-btn">전체 켜기</button><button id="routesAllOff" class="link-btn muted">끄기</button></div>`;
+      rSec.appendChild(rHdr);
+
+      state.routes.forEach(rt => {
         const on = state.activeRoutes.has(rt.id) && state.layers.routes;
-        const row = document.createElement('button');
-        row.className = `route-card ${on ? 'active' : 'off'}`;
-        row.innerHTML = `
-          <div class="route-top">
-            <span class="route-name"><span class="route-swatch" style="background:${rt.color}"></span>${esc(rt.name)}</span>
-            <span class="route-state">${on ? 'ON' : 'OFF'}</span>
-          </div>
-          <div class="route-desc">${esc(rt.desc)}</div>
+        const isEditing = state.editingDayId === rt.id;
+        const card = document.createElement('div');
+        card.className = `day-card ${isEditing ? 'editing' : (!on ? 'dimmed' : '')}`;
+
+        const top = document.createElement('div');
+        top.className = 'day-card-top';
+        const left = document.createElement('div');
+        left.className = 'min-w-0';
+        const km = calcRouteKm(rt.pts).toFixed(1);
+        left.innerHTML = `
+          <div class="day-title-wrap"><span class="day-swatch" style="background:${rt.color}"></span><span class="truncate">${esc(rt.name)}</span></div>
+          <div class="day-stats"><span>${rt.pts.length}곳</span><span>· 약 ${km}km</span></div>
         `;
-        row.onclick = () => {
+        const ctrls = document.createElement('div');
+        ctrls.className = 'day-controls';
+
+        const visBtn = document.createElement('button');
+        visBtn.className = `ce-btn ${on ? 'secondary' : ''}`;
+        visBtn.textContent = on ? '표시 ON' : 'OFF';
+        visBtn.onclick = () => {
           state.layers.routes = true;
           if (state.activeRoutes.has(rt.id)) state.activeRoutes.delete(rt.id);
           else state.activeRoutes.add(rt.id);
-          if (rt.id === 'd4') applyPreset('all');
-          else applyPreset('core');
           syncTopUI(); renderMetroTab(); draw();
         };
-        rSec.appendChild(row);
+        ctrls.appendChild(visBtn);
+
+        const editBtn = document.createElement('button');
+        editBtn.className = `ce-btn ${isEditing ? 'primary' : ''}`;
+        editBtn.textContent = isEditing ? '완료' : '✏️ 편집';
+        editBtn.onclick = () => {
+          if (isEditing) {
+            state.editingDayId = null;
+            state.mapPickMode = false;
+          } else {
+            state.editingDayId = rt.id;
+            state.activeRoutes.add(rt.id);
+            state.layers.routes = true;
+            state.quickAddQuery = '';
+            if (rt.id === 'd4' && rt.pts.includes('disneyland')) applyPreset('all');
+            else applyPreset('core');
+          }
+          syncTopUI(); updateFilterBanner(); renderMetroTab(); draw();
+        };
+        ctrls.appendChild(editBtn);
+
+        top.appendChild(left);
+        top.appendChild(ctrls);
+        card.appendChild(top);
+
+        if (isEditing) {
+          const ed = document.createElement('div');
+          ed.className = 'day-editor';
+
+          const pickBtn = document.createElement('button');
+          pickBtn.className = `ce-btn ${state.mapPickMode ? 'pick-on' : 'secondary'}`;
+          pickBtn.textContent = state.mapPickMode ? '✓ 지도 핀 클릭 추가 중 (클릭해서 종료)' : '+ 지도 핀 클릭으로 추가 (OFF)';
+          pickBtn.onclick = () => {
+            state.mapPickMode = !state.mapPickMode;
+            updateFilterBanner();
+            renderMetroTab();
+          };
+          ed.appendChild(pickBtn);
+
+          // Quick search-to-add
+          const qaWrap = document.createElement('div');
+          qaWrap.className = 'quick-add-wrap';
+          const qaInput = document.createElement('input');
+          qaInput.type = 'text';
+          qaInput.className = 'quick-add-input';
+          qaInput.placeholder = '+ 장소·체인 지점 검색해서 바로 추가...';
+          qaInput.value = state.quickAddQuery;
+          const qaList = document.createElement('div');
+          qaList.className = 'quick-add-list hidden';
+
+          function fillQuickAdd(q) {
+            qaList.innerHTML = '';
+            if (!q.trim()) { qaList.classList.add('hidden'); return; }
+            const matches = getAllSearchableStops(q);
+            if (!matches.length) {
+              qaList.innerHTML = '<div class="slot-note" style="padding:4px 6px">일치하는 장소 없음</div>';
+              qaList.classList.remove('hidden');
+              return;
+            }
+            matches.forEach(m => {
+              const itemBtn = document.createElement('button');
+              itemBtn.className = 'quick-add-item';
+              itemBtn.innerHTML = `<span class="truncate">+ ${esc(m.label)}</span><span class="quick-add-tag">${esc(m.tag)}</span>`;
+              itemBtn.onclick = () => {
+                state.quickAddQuery = '';
+                addStopToDay(rt.id, m.ref);
+              };
+              qaList.appendChild(itemBtn);
+            });
+            qaList.classList.remove('hidden');
+          }
+          qaInput.addEventListener('input', () => {
+            state.quickAddQuery = qaInput.value;
+            fillQuickAdd(state.quickAddQuery);
+          });
+          if (state.quickAddQuery.trim()) fillQuickAdd(state.quickAddQuery);
+          qaWrap.appendChild(qaInput);
+          qaWrap.appendChild(qaList);
+          ed.appendChild(qaWrap);
+
+          // Ordered Stop List
+          const sList = document.createElement('div');
+          sList.className = 'stop-list';
+          if (!rt.pts.length) {
+            sList.innerHTML = '<div class="slot-note" style="padding:4px 2px">등록된 장소가 없습니다. 위 검색이나 지도 핀 클릭으로 추가하세요.</div>';
+          }
+          rt.pts.forEach((ref, idx) => {
+            const sRow = document.createElement('div');
+            sRow.className = 'stop-row';
+            const num = document.createElement('span');
+            num.className = 'stop-num';
+            num.style.background = rt.color;
+            num.textContent = String(idx + 1);
+            const nameBtn = document.createElement('button');
+            nameBtn.className = 'stop-name-btn';
+            nameBtn.textContent = shortStopName(ref);
+            nameBtn.title = '클릭하면 지도에서 이동';
+            nameBtn.onclick = () => {
+              const [la, lo] = resolvePoint(ref);
+              state.centerLat = la;
+              state.centerLon = lo;
+              if (state.zoom < 14.5) state.zoom = 15.0;
+              draw();
+            };
+            const btns = document.createElement('div');
+            btns.className = 'stop-btns';
+
+            const upBtn = document.createElement('button');
+            upBtn.className = 'mini-btn';
+            upBtn.textContent = '↑';
+            upBtn.disabled = idx === 0;
+            upBtn.onclick = () => moveStop(rt.id, idx, -1);
+
+            const dnBtn = document.createElement('button');
+            dnBtn.className = 'mini-btn';
+            dnBtn.textContent = '↓';
+            dnBtn.disabled = idx === rt.pts.length - 1;
+            dnBtn.onclick = () => moveStop(rt.id, idx, 1);
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'mini-btn del';
+            delBtn.textContent = '✕';
+            delBtn.onclick = () => removeStop(rt.id, idx);
+
+            btns.appendChild(upBtn);
+            btns.appendChild(dnBtn);
+            btns.appendChild(delBtn);
+            sRow.appendChild(num);
+            sRow.appendChild(nameBtn);
+            sRow.appendChild(btns);
+            sList.appendChild(sRow);
+          });
+          ed.appendChild(sList);
+
+          const foot = document.createElement('div');
+          foot.className = 'day-footer-links';
+          const rstDay = document.createElement('button');
+          rstDay.className = 'link-btn';
+          rstDay.textContent = '이 날 기본값 복원';
+          rstDay.onclick = () => {
+            const def = DEFAULT_DAY_ROUTES.find(d => d.id === rt.id);
+            rt.pts = [...def.pts];
+            state.dirty = true;
+            showToast(`${rt.name.split(' ')[0]} ${rt.name.split(' ')[1]} 기본값 복원`);
+            renderMetroTab(); draw();
+          };
+          const clrDay = document.createElement('button');
+          clrDay.className = 'link-btn muted';
+          clrDay.textContent = '이 날 비우기';
+          clrDay.onclick = () => {
+            rt.pts = [];
+            state.dirty = true;
+            renderMetroTab(); draw();
+          };
+          foot.appendChild(rstDay);
+          foot.appendChild(clrDay);
+          ed.appendChild(foot);
+
+          card.appendChild(ed);
+        }
+
+        rSec.appendChild(card);
       });
       box.appendChild(rSec);
 
-      // Metro lines section
+      // 3. Metro lines section
       const mSec = document.createElement('div');
       mSec.className = 'section-stack section-divider';
       mSec.innerHTML = `
@@ -2352,7 +3130,7 @@
         const onBtn = document.getElementById('routesAllOn');
         const offBtn = document.getElementById('routesAllOff');
         const clBtn = document.getElementById('clearLineBtn');
-        if (onBtn) onBtn.onclick = () => { state.layers.routes = true; DAY_ROUTES.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
+        if (onBtn) onBtn.onclick = () => { state.layers.routes = true; state.routes.forEach(r => state.activeRoutes.add(r.id)); syncTopUI(); renderMetroTab(); draw(); };
         if (offBtn) offBtn.onclick = () => { state.activeRoutes.clear(); renderMetroTab(); draw(); };
         if (clBtn) clBtn.onclick = () => { state.activeMetroLine = null; updateFilterBanner(); renderMetroTab(); draw(); };
       }, 0);
